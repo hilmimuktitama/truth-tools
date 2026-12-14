@@ -1691,3 +1691,17 @@ button, input, select, textarea {
   color: var(--muted, #6b7280);
   margin: 6px 2px 2px;
 }
+
+/* ---- First-visit review fixes ---- */
+.tl-cue { font-size: 10px; color: var(--ink-3); font-weight: 500; margin-left: 2px; }
+.chip-source { background: var(--surface-2); color: var(--ink-3); border-color: var(--border); font-size: 11px; }
+.how-to-read { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); }
+.how-checks > summary { list-style: none; cursor: pointer; }
+.how-checks > summary::-webkit-details-marker { display: none; }
+@media (max-width: 640px) {
+  .proof-bar-wrap { margin-bottom: 24px; }
+  .attr-row { margin-top: 24px; }
+}
+
+/* Keep header buttons on one line on narrow screens. */
+.topbar .util-btn { white-space: nowrap; }

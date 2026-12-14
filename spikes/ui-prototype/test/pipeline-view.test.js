@@ -251,7 +251,7 @@ test("trust tiers carry one plain sentence each; unknown tiers are labelled hone
   }
   assert.equal(vm.trustTierMeta("core_verified").label, "Re-checked by independent checker");
   assert.equal(vm.trustTierMeta("extension_verified").label, "Checked by an extension verifier (not core-reviewed)");
-  assert.equal(vm.trustTierMeta("signal").label, "Signal: worth a look, not a proof");
+  assert.equal(vm.trustTierMeta("signal").label, "Warning: worth a look, not a proof");
   assert.equal(vm.trustTierMeta("made_up").short, "Not stated");
   const checkNode = vm.getPipeline(sample).nodes.find((n) => n.id === "check.stale_export");
   assert.equal(vm.nodeTrustTier(checkNode), "signal");
@@ -266,7 +266,7 @@ test("node helpers: stats, related nodes, direct edges, rule links, produced fin
   assert.deepEqual(vm.nodeKeyStats(tracker, 3).map((s) => [s.label, s.value]), [
     ["cannot be true", 1],
     ["could not be verified", 0],
-    ["signals", 0]
+    ["warnings", 0]
   ]);
   // Compact (card) view drops zeros, but never returns nothing.
   assert.deepEqual(vm.nodeKeyStats(tracker, 3, true).map((s) => [s.label, s.value]), [

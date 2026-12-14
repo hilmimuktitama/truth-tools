@@ -1440,6 +1440,11 @@
     );
   }
 
+  function sourceBadge(f) {
+    const label = VM.claimSourceLabel(f);
+    return label ? '<span class="chip chip-source" title="Where this claim came from">' + esc(label) + "</span>" : "";
+  }
+
   function askAgentButton(requestText, label) {
     return (
       '<button type="button" class="ask-btn no-print" data-ask-agent="' + esc(requestText) + '">' +
@@ -1451,9 +1456,7 @@
   /* ---- "What changed" Section (Top priority on Home) ---- */
   function renderChangesBlock(prepared) {
     const summary = VM.summarizeChanges(state.report, prepared);
-    if (summary.isFirstRun) {
-      return '<div class="first-run-line">First run — nothing to compare</div>';
-    }
+    if (summary.isFirstRun) return "";
     if (!summary.hasChanges) {
       return '<div class="first-run-line">No changes since last run</div>';
     }
@@ -1608,7 +1611,6 @@
     }
 
     /* Compact Verdict Bar */
-    const leanShort = VM.leanShortLabel(ladder.lean);
     html.push('<div class="verdict-bar" aria-label="Summary">');
     html.push(
       '<div class="stat-pill stat-contra">' +
@@ -1636,7 +1638,7 @@
       html.push(
         '<button type="button" class="stat-pill stat-pill-btn stat-signal" data-scroll="signals-anchor" title="Advisory hints, never proofs">' +
           '<span class="stat-num">' + signals.length + "</span>" +
-          '<span class="stat-label">◇ Signals</span>' +
+          '<span class="stat-label">◇ Warnings</span>' +
         "</button>"
       );
     }
@@ -1649,8 +1651,8 @@
       );
     }
     html.push(
-      '<button type="button" class="trust-pill-btn" data-open-trust="true" aria-label="Verification status and trust details">' +
-        '<span aria-hidden="true">✓</span> Re-checked <span class="trust-dot" aria-hidden="true">·</span> ' + esc(leanShort) +
+      '<button type="button" class="trust-pill-btn" data-open-trust="true" aria-label="How it is checked: trust and audit details">' +
+        esc(VM.UI_COPY.howCheckedPill) +
       "</button>"
     );
     html.push("</div>");
@@ -1683,8 +1685,8 @@
       const ruleChipsHtml = rules
         .map(function (r) {
           return (
-            '<button type="button" class="chip chip-rule" data-open-rule="' + esc(r.id) + '" title="See rule setting &amp; delayed links">' +
-            "◆ " + esc(r.id) + " +" + esc(r.days) + "d" +
+            '<button type="button" class="chip chip-rule" data-open-rule="' + esc(r.id) + '" title="' + esc(r.id) + ' · See rule setting &amp; delayed links">' +
+            "◆ " + esc(r.name || r.id) + " +" + esc(r.days) + "d" +
             "</button>"
           );
         })
@@ -1698,15 +1700,16 @@
               '<span class="row-id">' + esc(s.item || f.id) + "</span>" +
               (s.team ? "<span>· " + esc(s.team) + "</span>" : "") +
               crossChip +
+              (f.kind === "cross_team" ? "" : sourceBadge(f)) +
               trustBadge +
             "</div>" +
           "</div>" +
           '<div class="row-timeline">' +
             '<div class="tl-dates">' +
               '<span class="tl-date-pair">' +
-                "<span>" + esc(committedTxt) + "</span>" +
+                '<span title="Claimed date">' + esc(committedTxt) + ' <small class="tl-cue">claimed</small></span>' +
                 '<span aria-hidden="true">→</span>' +
-                '<span class="tl-earliest">' + esc(earliestTxt) + "</span>" +
+                '<span class="tl-earliest" title="Earliest possible date">' + esc(earliestTxt) + ' <small class="tl-cue">earliest</small></span>' +
               "</span>" +
               '<span class="miss-badge">+' + esc(bar.missDays) + "d</span>" +
             "</div>" +
@@ -1762,10 +1765,10 @@
 
     /* Signals — visually distinct dashed container, ONLY when signals exist */
     if (signals.length > 0) {
-      html.push('<section id="signals-anchor" class="signals-box" aria-label="Signals">');
+      html.push('<section id="signals-anchor" class="signals-box" aria-label="Warnings">');
       html.push(
         '<div class="signals-head">' +
-          "<span>◇ Signals (" + signals.length + ") · not proofs</span>" +
+          "<span>◇ Warnings (" + signals.length + ") · not proofs</span>" +
         "</div>"
       );
       html.push('<div class="signals-list">');
@@ -1780,7 +1783,7 @@
             "</span>" +
             (checkNode
               ? '<button type="button" class="chip chip-signal" data-open-node="' + esc(checkNode.id) + '">◇ ' + esc(checkNode.title) + "</button>"
-              : '<span class="chip chip-signal">◇ Signal</span>') +
+              : '<span class="chip chip-signal">◇ Warning</span>') +
           "</div>"
         );
       }
@@ -1792,7 +1795,7 @@
       html.push('<section class="ok-disclosure" id="ok-section" aria-label="Not proven wrong">');
       html.push(
         '<button type="button" class="ok-toggle" data-toggle-ok="true" aria-expanded="' + (state.okOpen ? "true" : "false") + '">' +
-          "<span>" + (state.okOpen ? "▾" : "▸") + " " + okList.length + " " + esc(noContraShortLabel()) + "</span>" +
+          "<span>" + (state.okOpen ? "▾" : "▸") + " " + okList.length + " " + esc(noContraShortLabel()) + ' <small class="muted-line">· ' + esc(VM.UI_COPY.notProvenNote) + "</small></span>" +
           '<span class="muted-line" style="font-size:12px;">○</span>' +
         "</button>"
       );
@@ -1803,7 +1806,7 @@
           const os = okf.subject || {};
           html.push(
             '<button type="button" class="ok-item" data-open-finding="' + esc(okf.id) + '">' +
-              '<span class="ok-item-title"><span class="mono" style="color:var(--ink-3);margin-right:5px;">' + esc(os.item || "") + "</span>" + esc(os.title || okf.id) + "</span>" +
+              '<span class="ok-item-title"><span class="mono" style="color:var(--ink-3);margin-right:5px;">' + esc(os.item || "") + "</span>" + esc(os.title || okf.id) + "</span>" + sourceBadge(okf) +
               '<span class="ok-item-date">' + esc(VM.formatIsoShortDate(os.committed_date)) + "</span>" +
             "</button>"
           );
@@ -1864,7 +1867,7 @@
     html.push('<section class="card finding-hero ' + heroCss + '">');
     html.push('<div class="hero-top">');
     html.push('<span class="chip ' + vmChip.css + '"><span aria-hidden="true">' + esc(vmChip.icon) + "</span> " + esc(vmChip.text) + "</span>");
-    html.push(renderTrustChip(f.trust, false));
+    if (cat !== "no_contradiction_found") html.push(renderTrustChip(f.trust, false));
     if (f.sources && f.sources.length) {
       html.push('<span class="chip chip-neutral">' + esc(f.sources.join(" + ")) + "</span>");
     }
@@ -2134,7 +2137,7 @@
       '<div class="setup-header">' +
         '<h1 class="setup-title">Checks &amp; Rules</h1>' +
         '<div class="finding-actions">' +
-          '<button type="button" class="btn btn-primary" data-open-add-check="true">+ Add check</button>' +
+          '<button type="button" class="btn btn-primary" data-open-add-check="true">' + esc(VM.UI_COPY.addCheckButton) + '</button>' +
         "</div>" +
       "</div>"
     );
@@ -2152,12 +2155,13 @@
     html.push('<div class="setup-stack">');
 
     /* 1. Compact Visual Pipeline Strip */
-    html.push('<section class="card" aria-label="How it checks">');
+    const narrow = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 640px)").matches;
+    html.push('<details class="card how-checks" aria-label="How it checks"' + (narrow ? "" : " open") + ">");
     html.push(
-      '<div class="section-head">' +
+      '<summary class="section-head">' +
         '<h2 class="section-title">How it checks</h2>' +
         '<button type="button" class="chip chip-neutral" data-open-trust="true">' + esc(VM.leanShortLabel(ladder.lean)) + "</button>" +
-      "</div>"
+      "</summary>"
     );
 
     if (!pipeline) {
@@ -2206,7 +2210,7 @@
 
           html.push(
             '<button type="button" class="pipe-node' + nodeCss + '" data-open-node="' + esc(n.id) + '">' +
-              '<span class="pipe-node-title">' + esc(n.title || n.id) + "</span>" +
+              '<span class="pipe-node-title">' + esc(VM.displayTitle(n.title) || n.id) + "</span>" +
               '<span class="pipe-node-meta">' +
                 (statTxt ? "<span>" + esc(statTxt) + "</span>" : "") +
                 badge +
@@ -2217,8 +2221,9 @@
         html.push("</div>");
       }
       html.push("</div>");
+      html.push('<p class="muted-line" style="margin-top:8px;">' + esc(VM.UI_COPY.checkCountNote) + "</p>");
     }
-    html.push("</section>");
+    html.push("</details>");
 
     /* 2. Team Rules (Read-only, visible settings + delayed links + Ask agent) */
     html.push('<section class="card" aria-label="Team rules">');
@@ -2325,7 +2330,7 @@
         '<div class="kv-row"><span class="kv-key">Mode</span><span class="kv-val">' + (cal.mode === "working_days" ? "Working days" : "Calendar days") + "</span></div>" +
         '<div class="kv-row"><span class="kv-key">Weekends</span><span class="kv-val">' + esc(wkDays) + "</span></div>" +
         '<div class="kv-row"><span class="kv-key">Holidays</span><span class="kv-val">' + esc(hols) + "</span></div>" +
-        '<div class="kv-row"><span class="kv-key">Missing work</span><span class="kv-val">' + (estPolicy === "zero_lower_bound" ? "0d (lower bound)" : esc(estPolicy)) + "</span></div>" +
+        '<div class="kv-row"><span class="kv-key">Missing work</span><span class="kv-val">' + (estPolicy === "zero_lower_bound" ? "0d (minimum)" : esc(estPolicy)) + "</span></div>" +
         (cfgSha ? '<div class="kv-row"><span class="kv-key">Config hash</span><span class="kv-val mono">' + esc(cfgSha) + "</span></div>" : "") +
       "</div>"
     );
@@ -2389,6 +2394,12 @@
           }).join("") +
         "</div>" +
         '<p class="muted-line">Local only — files stay on this device.</p>';
+    } else if (ov.type === "how-to-read") {
+      titleEl.textContent = VM.UI_COPY.howToReadTitle;
+      bodyEl.innerHTML =
+        '<ul class="how-to-read">' +
+          VM.UI_COPY.howToRead.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("") +
+        "</ul>";
     } else if (ov.type === "rule") {
       const ruleId = ov.data;
       const repRule = (state.report.rules || []).find(function (r) { return r.id === ruleId; }) || { id: ruleId, template: "", params: {} };
@@ -2433,7 +2444,7 @@
       const produced = VM.findingsForNode(node, getPrepared(), VM.getSignals(state.report));
       const groups = VM.groupProducedFindings(produced.findings);
 
-      titleEl.textContent = node.title || node.id;
+      titleEl.textContent = VM.displayTitle(node.title) || node.id;
       const parts = [];
       if (node.status === "failed") {
         parts.push('<div class="alert-strip" role="alert"><span>✕ ' + esc(node.error || "Check failed") + "</span></div>");
@@ -2458,7 +2469,7 @@
         parts.push("</div></div>");
       }
       if (produced.signals.length > 0) {
-        parts.push('<div><div class="section-title" style="margin-bottom:6px;">Signals (' + produced.signals.length + ')</div><div class="opt-list">');
+        parts.push('<div><div class="section-title" style="margin-bottom:6px;">Warnings (' + produced.signals.length + ')</div><div class="opt-list">');
         produced.signals.forEach(function (sg) {
           parts.push('<div class="signal-row"><span>' + esc(sg.headline || sg.id) + "</span></div>");
         });
@@ -2477,6 +2488,7 @@
     } else if (ov.type === "ask-agent") {
       titleEl.textContent = "Ask your AI agent";
       bodyEl.innerHTML =
+        '<p class="muted-line">' + esc(VM.UI_COPY.readOnlyLine) + "</p>" +
         '<textarea id="ask-agent-input" class="textarea" aria-label="Request for AI agent">' + esc(ov.data || "") + "</textarea>" +
         '<div class="finding-actions">' +
           '<button type="button" class="btn btn-primary" id="btn-copy-ask-agent">Copy</button>' +
@@ -2485,8 +2497,9 @@
       titleEl.textContent = "Add a check";
       const prompt = VM.buildAgentPrompt(state.agentPromptDraft);
       bodyEl.innerHTML =
+        '<p class="muted-line">' + esc(VM.UI_COPY.readOnlyLine) + "</p>" +
         '<textarea id="agent-check-desc" class="textarea" aria-label="Describe the check you want" placeholder="Describe the check you want (e.g. warn when done item is still blocked)">' + esc(state.agentPromptDraft) + "</textarea>" +
-        '<p class="muted-line">Checker decides proofs. Unproven checks emit Signals.</p>' +
+        '<p class="muted-line">' + esc(VM.UI_COPY.customChecksNote) + '</p>' +
         '<div class="finding-actions">' +
           '<button type="button" class="btn btn-primary" id="btn-copy-agent-prompt">Copy prompt</button>' +
         "</div>" +
@@ -2591,7 +2604,7 @@
     document.getElementById("tab-home").addEventListener("click", function () { setView("home"); });
     document.getElementById("tab-setup").addEventListener("click", function () { setView("setup"); });
     document.getElementById("btn-open-load").addEventListener("click", function (e) { openOverlay("modal", "load", null, e.currentTarget); });
-    document.getElementById("btn-open-trust").addEventListener("click", function (e) { openOverlay("drawer", "trust", null, e.currentTarget); });
+    document.getElementById("btn-open-trust").addEventListener("click", function (e) { openOverlay("modal", "how-to-read", null, e.currentTarget); });
     document.getElementById("theme-toggle").addEventListener("click", function () {
       const cur = document.documentElement.getAttribute("data-theme");
       applyTheme(cur === "dark" ? "light" : "dark");

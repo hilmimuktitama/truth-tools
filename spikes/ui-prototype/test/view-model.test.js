@@ -247,7 +247,7 @@ test("timeline scale, short actions, rule extraction, and Ask agent request buil
   assert.equal(vm.shortActionLabel({ kind: "rule", ruleId: "R-FREEZE", from: 5, to: 2 }), "R-FREEZE 5d → 2d");
   assert.equal(vm.shortActionLabel({ kind: "rule", text: "Shorten the pre-launch code freeze (R-FREEZE) from 5 days to 2 days" }), "R-FREEZE 5d → 2d");
   assert.equal(vm.shortActionLabel({ kind: "rule", text: "Waive the 3-day QA handoff buffer (R-QA) between LUM-111 and LUM-112" }), "Waive R-QA");
-  assert.equal(vm.shortActionLabel({ kind: "unblock", item: "LUM-141", text: "Unblock LUM-141 by 2027-01-01" }), "Unblock LUM-141 → Jan 1");
+  assert.equal(vm.shortActionLabel({ kind: "unblock", item: "LUM-141", text: "Unblock LUM-141 by 2027-01-01" }), "Clear LUM-141 blocker by Jan 1");
   assert.equal(vm.shortActionLabel({ kind: "move_date", date: "2027-01-23" }), "Move → Jan 23");
   assert.deepEqual(vm.formatUnknowns([{ item: "LUM-119", field: "blocked_until" }, "dependencies"]), ["blocked until", "dependencies"]);
 
@@ -289,4 +289,72 @@ test("summarizeChanges merges verdict changes by item and keeps every source's c
   ]);
   assert.equal(same.length, 1);
   assert.deepEqual(same[0].changes[0].sources, ["Status report", "Tracker"]);
+});
+
+test("home card action chip: engine order, rule waivers last", () => {
+  const unblock = { kind: "unblock", item: "LUM-111", text: "Unblock LUM-111 by 2026-12-29", effect: { meets_commitment: true, new_earliest: "2026-12-29" } };
+  const rule = { kind: "rule", ruleId: "R-QA", from: 3, to: 0, text: "Waive R-QA", effect: { meets_commitment: true } };
+  const top = vm.topActionForFinding({ options: { decide_now: [rule, unblock], replan: [] } });
+  assert.equal(top.kind, "unblock");
+  assert.equal(top.label, "Clear LUM-111 blocker by Dec 29");
+  // Nothing else: a rule option is the last resort.
+  assert.equal(vm.topActionForFinding({ options: { decide_now: [rule], replan: [] } }).kind, "rule");
+  assert.equal(vm.topActionForFinding(null), null);
+  // A replan move_date beats a decide_now rule option.
+  const move = { kind: "move_date", date: "2027-01-23" };
+  assert.equal(vm.topActionForFinding({ options: { decide_now: [rule], replan: [move] } }).kind, "move_date");
+  // Re-estimate and rule options carry no tick.
+  assert.equal(vm.shortOptionOutcome({ kind: "re_estimate", effect: { new_earliest: "2027-01-02", meets_commitment: true } }).text, "Jan 2");
+  assert.equal(vm.shortOptionOutcome({ kind: "rule", effect: { new_earliest: "2027-01-02", meets_commitment: true } }).text, "Jan 2");
+  assert.equal(vm.shortOptionOutcome({ kind: "unblock", effect: { new_earliest: "2027-01-02", meets_commitment: true } }).text, "Jan 2 ✓");
+});
+
+test("plain copy: how-checked pill, how-to-read, read-only line, add-check button", () => {
+  const c = vm.UI_COPY;
+  assert.equal(c.howCheckedPill, "How it's checked");
+  assert.doesNotMatch(c.howCheckedPill, /✓|Lean/);
+  assert.equal(c.howToRead.length, 4);
+  assert.match(c.howToRead[1], /NOT the same as on track/);
+  assert.match(c.howToRead[3], /read-only/);
+  assert.equal(c.readOnlyLine, "Read-only. Copy this and paste it into your AI agent.");
+  assert.equal(c.addCheckButton, "Ask agent: add check");
+  assert.equal(c.notProvenNote, "not the same as on track");
+  assert.equal(c.customChecksNote, "Custom checks show warnings, not proofs.");
+  assert.equal(vm.displayTitle("Lower-bound chain"), "Earliest-date math");
+  assert.equal(vm.displayTitle("Other"), "Other");
+  // Lean status still comes from meta.lean.status only.
+  assert.equal(vm.leanShortLabel("planned"), "Lean: planned");
+  assert.equal(vm.shortTrustBadge("signal").label, "Warning");
+});
+
+test("claim source badge and rule display names", () => {
+  assert.equal(vm.claimSourceLabel({ kind: "deadline_claim", sources: ["Status report"] }), "Status report");
+  assert.equal(vm.claimSourceLabel({ kind: "cross_team", sources: ["Tracker"] }), "Cross-team");
+  assert.equal(vm.claimSourceLabel({ subject: { source: "tracker" } }), "Tracker");
+  assert.equal(vm.ruleDisplayName(null, { title: "R-QA · Handoff buffer" }, "R-QA"), "Handoff buffer");
+  assert.equal(vm.ruleDisplayName({ name: "QA handoff" }, null, "R-QA"), "QA handoff");
+  assert.equal(vm.ruleDisplayName(null, null, "R-X"), "R-X");
+  const report = {
+    rules: [{ id: "R-QA", template: "handoff_buffer", params: { days: 3 } }],
+    pipeline: { nodes: [{ id: "rule.R-QA", type: "rule", title: "R-QA · Handoff buffer" }], edges: [] }
+  };
+  const rules = vm.rulesInFinding({ chain: [{ fact_type: "rule", rule_id: "R-QA", days: 3, item: "R-QA" }] }, report);
+  assert.equal(rules[0].id, "R-QA");
+  assert.equal(rules[0].name, "Handoff buffer");
+});
+
+test("first-run banner is hidden: summarizeChanges flags isFirstRun and app renders nothing", () => {
+  assert.equal(vm.summarizeChanges({ changes: { previous_run: null } }, []).isFirstRun, true);
+  const src = fs.readFileSync(path.resolve(__dirname, "../app.js"), "utf8");
+  assert.doesNotMatch(src, /First run — nothing to compare/);
+  assert.match(src, /if \(summary\.isFirstRun\) return "";/);
+});
+
+test("app.js: not-proven-wrong detail shows no trust tick; read-only line in both modals", () => {
+  const src = fs.readFileSync(path.resolve(__dirname, "../app.js"), "utf8");
+  assert.match(src, /if \(cat !== "no_contradiction_found"\) html\.push\(renderTrustChip/);
+  assert.equal((src.match(/VM\.UI_COPY\.readOnlyLine/g) || []).length, 2);
+  assert.match(src, /openOverlay\("modal", "how-to-read"/);
+  assert.match(src, /data-open-trust="true" aria-label="How it is checked/);
+  assert.doesNotMatch(src, /Re-checked <span class="trust-dot"/);
 });

@@ -255,8 +255,8 @@
     signal: {
       key: "signal",
       icon: "◇",
-      short: "Signal",
-      label: "Signal: worth a look, not a proof",
+      short: "Warning",
+      label: "Warning: worth a look, not a proof",
       sentence: "This check gives no proof. It points at something worth a look and is never counted as “Cannot be true”."
     }
   };
@@ -313,7 +313,7 @@
     { category: "unknown", fallback: "Unknown", blurb: "Facts are missing, so the tool cannot say either way." },
     { category: "below_threshold", fallback: "Below threshold", blurb: "A real but small miss, below your “highlight misses of at least” setting." },
     { category: "no_contradiction_found", fallback: "No contradiction found", blurb: "Your own numbers do not rule the date out. This is not a guarantee." },
-    { category: "signal", fallback: "Signals", blurb: "Worth a look, not proofs. Never counted as contradictions." }
+    { category: "signal", fallback: "Warnings", blurb: "Worth a look, not proofs. Never counted as contradictions." }
   ];
 
   const STAT_LABELS = {
@@ -323,7 +323,7 @@
     contradictions: "cannot be true",
     check_failed: "could not be verified",
     below_threshold: "below threshold",
-    signals: "signals",
+    signals: "warnings",
     affected_edges: "links affected",
     findings_using: "findings using it",
     accepted: "accepted",
@@ -333,7 +333,7 @@
 
   const STAT_SINGULAR = {
     findings: "finding",
-    signals: "signal",
+    signals: "warning",
     items: "item",
     claims: "claim",
     affected_edges: "link affected",
@@ -474,7 +474,7 @@
         { key: "contradiction", tone: "contra", count: counts.contradiction, label: l.contradiction || "Cannot be true" },
         { key: "check_failed", tone: "failed", count: counts.check_failed, label: l.check_failed || "Could not be verified" },
         { key: "unknown", tone: "unknown", count: counts.unknown, label: l.unknown || "Unknown" },
-        { key: "signals", tone: "signal", count: signalCount, label: "Signals (not proofs)" },
+        { key: "signals", tone: "signal", count: signalCount, label: "Warnings (not proofs)" },
         { key: "no_contradiction_found", tone: "ok", count: counts.no_contradiction_found, label: l.no_contradiction_found || "No contradiction found" }
       ]
     };
@@ -1156,7 +1156,7 @@
       return { icon: "◐", label: "Extension", tone: "ext", title: TRUST_TIERS.extension_verified.label };
     }
     if (tier === "signal") {
-      return { icon: "◇", label: "Signal", tone: "signal", title: TRUST_TIERS.signal.label };
+      return { icon: "◇", label: "Warning", tone: "signal", title: TRUST_TIERS.signal.label };
     }
     return { icon: "?", label: "Unverified", tone: "unknown", title: "Trust tier not stated" };
   }
@@ -1182,8 +1182,8 @@
     if (kind === "unblock") {
       const dm = text.match(/(\d{4}-\d{2}-\d{2})/);
       const item = opt.item || "";
-      if (item && dm) return "Unblock " + item + " → " + formatIsoShortDate(dm[1]);
-      if (dm) return "Unblock → " + formatIsoShortDate(dm[1]);
+      if (item && dm) return "Clear " + item + " blocker by " + formatIsoShortDate(dm[1]);
+      if (dm) return "Clear blocker by " + formatIsoShortDate(dm[1]);
     }
     if (kind === "descope") {
       const cut = Number.isFinite(opt.from) && Number.isFinite(opt.to) ? opt.from - opt.to : null;
@@ -1228,8 +1228,10 @@
     if (kind === "move_date") {
       return { text: d ? "New date " + d : "New date", meets: false };
     }
+    /* No tick on re-estimates or rule options: they rest on a guess or a team decision. */
+    const noTick = kind === "re_estimate" || kind === "rule";
     if (d && typeof eff.meets_commitment === "boolean") {
-      return { text: eff.meets_commitment ? d + " ✓" : d + " (late)", meets: eff.meets_commitment };
+      return { text: eff.meets_commitment ? (noTick ? d : d + " ✓") : d + " (late)", meets: noTick ? null : eff.meets_commitment };
     }
     if (d) return { text: d, meets: null };
     if (typeof eff.meets_commitment === "boolean") {
@@ -1243,11 +1245,13 @@
     const part = partitionOptions(finding.options);
     const decide = part.decide_now || [];
     const replan = part.replan || [];
+    /* Engine order is kept. Rule waivers and cuts are the last resort. */
+    const notRule = function (o) { return o && o.kind !== "rule"; };
     let best =
-      decide.find(function (o) { return o && o.kind === "rule"; }) ||
-      decide.find(function (o) { return o && o.kind === "unblock"; }) ||
-      decide[0] ||
+      decide.find(notRule) ||
       replan.find(function (o) { return o && o.kind === "move_date"; }) ||
+      replan.find(notRule) ||
+      decide[0] ||
       replan[0] ||
       null;
     if (!best) return null;
@@ -1347,6 +1351,46 @@
     };
   }
 
+  /* Plain rule name for chips: report rule name/title, else the pipeline title after "ID · ", else the ID. */
+  function ruleDisplayName(ruleObj, pNode, rid) {
+    const own = ruleObj && (ruleObj.name || ruleObj.title);
+    if (own && String(own).trim()) return String(own).trim();
+    const t = pNode && typeof pNode.title === "string" ? pNode.title : "";
+    const idx = t.indexOf(" · ");
+    if (idx !== -1 && t.slice(idx + 3).trim()) return t.slice(idx + 3).trim();
+    return rid;
+  }
+
+  /* Where a claim came from, for the small badge on list rows. */
+  const DISPLAY_TITLES = { "Lower-bound chain": "Earliest-date math" };
+  function displayTitle(title) {
+    return Object.prototype.hasOwnProperty.call(DISPLAY_TITLES, title) ? DISPLAY_TITLES[title] : title;
+  }
+
+  function claimSourceLabel(finding) {
+    if (!finding) return "";
+    if (finding.kind === "cross_team") return "Cross-team";
+    if (Array.isArray(finding.sources) && finding.sources.length) return finding.sources.join(" + ");
+    return formatSourceLabel(finding.subject && finding.subject.source);
+  }
+
+  /* Copy shown in the UI. Kept here so tests can pin it. */
+  const UI_COPY = {
+    howCheckedPill: "How it's checked",
+    readOnlyLine: "Read-only. Copy this and paste it into your AI agent.",
+    addCheckButton: "Ask agent: add check",
+    notProvenNote: "not the same as on track",
+    customChecksNote: "Custom checks show warnings, not proofs.",
+    checkCountNote: "One date can fail more than one check, so check counts can add up to more than the total.",
+    howToReadTitle: "How to read this",
+    howToRead: [
+      "Red = this date cannot be met. It is proved from the work chain and team rules.",
+      "Grey \"Not proven wrong\" = no proof it is late. It is NOT the same as on track.",
+      "Purple chips = team rules that add days (for example QA handoff).",
+      "This page is read-only. Use \"Ask agent\" to copy a request for your AI agent."
+    ]
+  };
+
   function rulesInFinding(finding, report) {
     if (!finding || !Array.isArray(finding.chain)) return [];
     const rulesList = Array.isArray(report && report.rules) ? report.rules : [];
@@ -1376,6 +1420,7 @@
         byId.set(rid, {
           id: rid,
           title: (pNode && pNode.title) || (rid + (ruleObj ? " · " + templateLabel(ruleObj.template).split(" (")[0] : "")),
+          name: ruleDisplayName(ruleObj, pNode, rid),
           template: (ruleObj && ruleObj.template) || "",
           params: (ruleObj && ruleObj.params) || (pNode && pNode.config && pNode.config.params) || {},
           days: days,
@@ -1759,6 +1804,10 @@
     shortActionLabel: shortActionLabel,
     shortOptionOutcome: shortOptionOutcome,
     topActionForFinding: topActionForFinding,
+    ruleDisplayName: ruleDisplayName,
+    displayTitle: displayTitle,
+    claimSourceLabel: claimSourceLabel,
+    UI_COPY: UI_COPY,
     computeTimelineScale: computeTimelineScale,
     computeChainSegments: computeChainSegments,
     rulesInFinding: rulesInFinding,
