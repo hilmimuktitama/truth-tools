@@ -1,5 +1,5 @@
 // Runs one finder and returns its raw output as untrusted data.
-//   - extension finders run in a worker (separate isolate, timeout)
+//   - extension finders run in a sandboxed child process (node --permission, timeout)
 //   - core finders run in this isolate on a frozen private copy of the data
 // Neither kind can change what the other finders or the checker see.
 import { runIsolated } from './sandbox.js';

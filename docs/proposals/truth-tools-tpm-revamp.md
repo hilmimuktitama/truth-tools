@@ -1,16 +1,20 @@
 # Proposal: Truth Tools — which committed dates in this plan cannot all be true?
 
-Status: draft 6, 2026-12-14. Owner decisions: D1–D7, D9 and D10 taken;
+Status: draft 7, 2026-12-14. Owner decisions: D1–D7, D9 and D10 taken;
 D8 and D11 open, plus the open questions at the end.
 History: draft 1 cited code (wrong user); draft 2 was Jira-only (wrong scope);
 draft 3 was tool-agnostic but too large; draft 4 cut it to a "truth brief" and
 a report check and deferred formal verification; draft 5 put formal
 verification at the centre, aimed it at four questions and a solver, and its
-demo gate failed on review.
+demo gate failed on review. Draft 6 fixed the question and put the checker
+first. Draft 7 updates the text to the built spike: an AI agent drives the tool
+through files and a CLI, and the dashboard is read-only.
 Background: [Lean research note](../research/lean-formal-validation.md),
 [product review](../product-review.md),
 [demo v1 report](../../spikes/lumen-feasibility/out/report.md),
 [interface design](../design/interface.md),
+[agent interface](../design/agent-interface.md),
+[check registry](../design/check-registry.md),
 [interface prototype](../../spikes/ui-prototype/).
 
 ## Verdict
@@ -28,9 +32,10 @@ Background: [Lean research note](../research/lean-formal-validation.md),
    the tool works on the data a team actually keeps.
 4. **Every miss is attributed.** Days from hard facts, from the team's own
    rules, and from estimates are counted separately. A rule the team cannot
-   defend is removed, and the verdict is recomputed in front of them. The day
-   split is in demo v2; the live recompute is the planned interface, not the
-   demo.
+   defend is removed, and the verdict is recomputed. The day split is in demo
+   v2. The agent changes a rule with `truth rules update|remove --reason`, and
+   the next run recomputes every verdict. A with-and-without preview of one
+   rule is planned, not in the demo.
 5. **Fail closed.** Nothing is displayed as a verdict unless the independent
    checker accepted the argument. A rejected argument shows "could not be
    verified", never the verdict the engine wanted.
@@ -49,10 +54,57 @@ Background: [Lean research note](../research/lean-formal-validation.md),
 Who it is for: project managers, technical programme managers, scrum masters
 and team leads, on any tracker. They know how software delivery works:
 tickets, dependencies, estimates, QA and releases. They do not read checker
-code. So the dashboard must show how every verification is set up: what it
-reads, which rule it applies, who can change it, and how far to trust it. They
-should not meet a solver, a file format or a config key unless they ask for
-one.
+code, and they do not edit config. They read a read-only dashboard. An AI agent
+does the editing for them. The dashboard must still show how every
+verification is set up: what it reads, which rule it applies, and how far to
+trust it. They should not meet a solver, a file format or a config key unless
+they ask for one.
+
+## Who drives what
+
+The AI agent drives the tool. The human reads and decides.
+
+```text
+ AI agent ──truth CLI (every write needs --reason)──▶ truth.config.json
+    ▲                                                 truth.changelog.jsonl
+    │                                                 data/*
+    │                                                        │
+    │ pasted request                                         ▼
+    │                                       engine ─▶ independent checker
+    │                                                        │
+ human ◀── dashboard (read-only) ◀── out/report.json ◀───────┘
+    └── "Ask agent" button copies a request ──────────────────▶ (to the agent)
+```
+
+| Who | Does | Through |
+| --- | --- | --- |
+| AI agent | Edits config, rules and checks. Runs the engine. Explains results. | Files and the `truth` CLI |
+| Human | Reads what is wrong, what changed, who changed it and why. Decides. | The dashboard |
+
+The dashboard has no edit forms. Each "Ask agent" button copies a short request.
+The human pastes it into their agent. The modal says: "Read-only. Copy this and
+paste it into your AI agent."
+
+**CLI.** `truth run`, `status`, `explain <id>`, `schema`, `config get|set|unset
+<path>`, `rules list|add|update|remove`, `checks
+list|enable|disable|new|validate` and `history`. Every command takes `--json` and
+`--actor`. Exit code 0 means ok. Exit code 1 means rejected: validation errors,
+a missing `--reason`, no report yet, or a failed `checks validate`. Exit code 2
+means a usage error.
+
+**Writes.** Every write needs `--reason`. The CLI validates the whole config
+against the schema before it writes. It writes atomically. A rejected write
+changes nothing.
+
+**Change log.** `truth.changelog.jsonl` records each change: actor, source
+(`cli`, `direct-edit` or `init`), path, before, after, reason and config hash.
+A hand edit of the config is detected on the next `run` by the config hash. It
+is logged as `direct-edit` with `reason: null`, and the dashboard flags it as
+"No reason given".
+
+**History.** `out/history/` keeps the last 20 runs. Each report carries
+`changes = {previous_run, config, inputs, verdicts}`, compared with the previous
+run. `previous_run` is `null` on the first run.
 
 ## What draft 5 got wrong
 
@@ -181,8 +233,8 @@ both verdicts, is planned, not in the demo.
 
 So the refutation is real *given the team's rules*, and it disappears if the
 team drops either rule. Both rules are discretionary. The designed receipt
-carries them with their confirmation, and the planned interface puts them one
-click from the verdict. A team that says "we do not really hold the freeze" gets
+carries them with their confirmation. The dashboard shows each rule, with its
+delayed links, one click from the verdict. A team that says "we do not really hold the freeze" gets
 the honest answer: no contradiction found, two days of slack.
 
 Days are split three ways, and demo v2 prints that split:
@@ -190,7 +242,7 @@ Days are split three ways, and demo v2 prints that split:
 | Source | Days in the chain | Can the user change it? |
 | --- | --- | --- |
 | Hard facts: blocks, external dates, dependency order | 21 | Only with evidence, and only by the owner of that fact |
-| Team rules: buffers, freezes, handoffs | 8 | Yes, but the rule is then changed for every affected link |
+| Team rules: buffers, freezes, handoffs | 8 | Yes, through the agent and with a reason, but the rule then changes for every affected link |
 | Estimates: minimum durations | 11 | Yes, with a reason; later, against the team's own history |
 
 ## Rules are typed templates, not prose
@@ -216,10 +268,10 @@ Planned, not in the demo: a `no_work_window` template for change freezes and
 shutdowns. Today a non-working day belongs in `calendar.holidays`, which is a
 calendar setting and applies to the whole plan rather than to one link.
 
-Each rule shows three things before the user confirms it. The first two are in
-demo v2; the third is planned, not in the demo.
+Each rule shows three things. The first two are in the demo (`truth rules list`
+and the rule drawer in the dashboard); the third is planned, not in the demo.
 
-1. **Plain English read-back**, one sentence, no jargon. Generated from the
+1. **Plain English read-back**, one sentence, no jargon. The dashboard shows a plain rule name, for example "Handoff buffer +3d". Generated from the
    template and its parameters, never written freehand.
 2. **The links it touches**, counted and listed: "12 of 20 dependency links —
    every link into a non-milestone item." A rule that touches more than the
@@ -227,10 +279,11 @@ demo v2; the third is planned, not in the demo.
 3. **The preview** (planned): the verdict with the rule, and without it. If
    those two differ, the confirmation screen says so in one line.
 
-Rules are stored and visible in the config. Editing the JSON works today; the
-settings screen is planned. The owner and confirmation date on a rule are
-planned metadata, not in the demo. A rule is a named object, not a sentence in
-a chat.
+Rules are stored in the config and shown on the Checks & Rules tab. An agent
+changes them with `truth rules add|update|remove --reason`. Each change goes to
+the change log. The dashboard has no rule editor. The owner and confirmation
+date on a rule are planned metadata, not in the demo. A rule is a named object,
+not a sentence in a chat.
 
 Estimates get the same treatment later, not in v1. For now the tool takes a
 minimum duration per item and asks for it only on the chain to the date.
@@ -310,37 +363,55 @@ that is where a solver earns its place.
 
 ## The interface
 
-Full detail in [docs/design/interface.md](../design/interface.md); design
-prototype in [spikes/ui-prototype/](../../spikes/ui-prototype/). The front door
-is a local page: no install, no account, no server. The CLI and library are
-planned for Step 4; the spike has a demo script and tests, not a CLI. The
-prototype is static: it renders a sample report, and its live behaviours
-(dispute, recompute, receipt export) are design targets. The rules that matter
-for this proposal:
+Full detail in [docs/design/interface.md](../design/interface.md) and
+[agent-interface.md](../design/agent-interface.md); the prototype is in
+[spikes/ui-prototype/](../../spikes/ui-prototype/). The dashboard is a local
+page: no install, no account, no server, no build step. It is read-only. It
+loads `out/report.json`, and "Load file" loads another report JSON. The agent
+side is the `truth` CLI in `spikes/lumen-feasibility`.
 
-The dashboard is the main place. It is where users read results, see how each
-check is set up, and change rules. Its screens, from
-[interface.md](../design/interface.md) section 5.8:
+The dashboard has two tabs, plus a detail page that opens from any date:
 
-| Screen | Job |
+| Place | Job |
 | --- | --- |
-| **Overview** (default) | Counts by verdict, signals, top contradictions, pipeline health, trust status. |
-| **Findings** | Every finding, filterable by check, with the chain and options. |
-| **How it checks** | The pipeline diagram. Each card shows what a step reads, decides and how far to trust it. |
-| **Rules & Settings** | Rules, calendar, check switches, and parameters for added checks. |
-| **Why can I trust this?** | The trust ladder and what each rung covers. |
+| **Dates** (home) | The count of "Cannot be true" and the count of "Not proven wrong". "What changed". One timeline card per impossible date. |
+| **Date detail** (one click) | Verdict, trust badge, stacked proof timeline, proof chain, options, checker proof and input hashes. Print and JSON receipt. |
+| **Checks & Rules** | The pipeline (sources, rules, checks, certificate kinds, checker). Team rules with their delayed links. Check switches, calendar and config hash. |
+
+Overlays: "How it's checked" opens the Trust & audit drawer. "?" opens "How to
+read this" in four lines. "Load file" opens the report loader. Each "Ask agent"
+button opens a modal with the request to copy.
+
+**Dates, in detail.**
+
+- **Counts.** "N Cannot be true" and "N Not proven wrong".
+- **Timeline card.** One card per impossible date. It shows "claimed →
+  earliest", the plain names of the rules that add days (for example "Handoff
+  buffer +3d"), a source badge (Status report, Tracker or Cross-team) and one
+  suggested action.
+- **Suggested action.** The card never suggests a rule waiver or a rule cut
+  when another option exists. The engine orders the fix options: unblock,
+  shorten a rule, descope, re-estimate, and waive a rule last.
+- **Not proven wrong.** A collapsed list, labelled "not the same as on track".
+  It is never green.
+- **What changed.** Edits first, then the effect on dates. One row per item.
+  The block is hidden on the first run. A direct edit with no reason shows
+  "No reason given".
+- **Warnings.** Checks that emit signals show "Warnings", not proofs.
+  Custom checks show warnings, not proofs.
 
 | Element | Behaviour | Status |
 | --- | --- | --- |
-| Plain labels | "Cannot be true", "No contradiction found", "Unknown", "Could not be verified". No solver, no proof-script, no logic vocabulary. | in demo |
-| Proof one click away | The chain as a horizontal timeline, with the miss drawn to scale and each row linked to its source row. | planned |
-| Trust ladder | Each verdict prints the highest rung it reached. | planned; demo JSON records the checker block only |
-| Dispute a fact | Edit one date, duration or link and see the verdict recompute live, before saving. | planned; static prototype today |
-| Receipt | Printable page and a JSON file. A third party can re-verify the JSON without the tool's UI. | JSON report in demo; printable receipt and standalone verifier planned |
-| Two kinds of option | "Decide now" and "Re-plan". Never mixed. | in demo, buckets corrected below |
+| Plain labels | "Cannot be true", "No contradiction found", "Unknown", "Could not be verified". The home list says "Not proven wrong" for "No contradiction found". No solver, no proof-script, no logic vocabulary. | in demo |
+| Proof one click away | The chain as a stacked timeline, with the due date marked and each step listed. | in prototype; links to source rows planned |
+| Trust badge | Each verdict has a trust badge. The Trust & audit drawer shows the ladder and the Lean status from `meta.lean.status`. | in prototype; a "highest rung" line per verdict is planned |
+| Read-only dashboard | No edit forms. "Ask agent" copies a request for the agent. | in prototype |
+| What changed | Reads `report.changes`. Shows who changed what and why. | in prototype |
+| Receipt | One-page print and a JSON download per date. A third party can re-verify the JSON without the tool's UI. | print and JSON in prototype; standalone verifier planned |
+| Two kinds of option | "Keep <date>" (`decide_now`) and "Re-plan". Never mixed. | in demo |
 
-The trust ladder. Printing it on every receipt is planned; demo v2 records
-rung 2 in its JSON and names the checker as independent.
+The trust ladder. The drawer shows the ladder for the whole report. A line
+for each verdict is planned.
 
 ```text
   3  the checker's core rule is proven in Lean          planned
@@ -354,14 +425,15 @@ rung 2 in its JSON and names the checker as independent.
 ```
 
 Rung 3 is never claimed until F6 passes, and then only for the arithmetic, not
-for the data.
+for the data. Today `meta.lean.status` is `planned`. A consumer that finds no
+value shows it as unknown, never as verified.
 
 ### Decide now, or re-plan
 
 | Bucket | Options | What it means |
 | --- | --- | --- |
-| **Decide now** | Accept the later date. Dispute a fact. Change or drop a rule. | A decision someone can take today. Recording it in the receipt is planned. |
-| **Re-plan** | Unblock earlier (needs an external owner). Remove a dependency or split the chain (a design choice; it changes the plan). Reduce a duration (needs evidence). | A change that changes the plan or needs someone else's work. |
+| **Decide now** (`Keep <date>` in the UI) | Unblock earlier (needs an external owner). Shorten a rule. Descope. Re-estimate, only with evidence. Waive a rule, always last. | A change that could keep the date. |
+| **Re-plan** | Plan for the later date. Split a dependency (a design choice; it changes the plan). | A change to the plan, or an acceptance of the later date. |
 
 Chain splitting and dependency removal live under Re-plan, not Decide now,
 because they change the plan rather than confirm it. A shorter chain is not
@@ -372,27 +444,24 @@ the commitment is then met. "Earliest Jan 19; Jan 20 is met", or "Earliest
 Jan 22; Jan 20 is still missed". An option never says "lowers the minimum by N
 days": a shorter chain need not move the item's lower bound, because a parallel
 path can still bind. Recomputing the whole graph is what makes the effect real.
-
-Demo v2 still lists dependency removal under "Decide now" and prints "Lowers
-the minimum by N days". Moving those options to Re-plan, and replacing the
-phrase with the recomputed earliest date and a yes/no, is planned, not in the
-demo.
+The engine does this in `src/options.js`.
 
 Three things never appear:
 
 - **"Move the date" as a way to keep the date.** A later date is the
-  consequence of the refutation, and belongs under "accept".
+  consequence of the refutation. It sits under Re-plan, never under Decide now.
 - **"Cut the estimate" as a fix.** It is a request for evidence, not a
-  decision. The tool asks who believes the lower number and why.
+  decision. The option reads "only if you have evidence".
 - **"Lowers by N days" as an option's effect.** The effect is a recomputed
   earliest date and a yes/no on the commitment, not a delta that may not bind.
 
 ## Configuration
 
-`truth.config.json`, and the same fields on a settings screen. Nothing here is
-needed on a first run. These are the keys of the design
+`truth.config.json`. An agent edits it through the CLI. A human reads it on the
+Checks & Rules tab. There is no settings screen. Nothing here is needed on a
+first run. These are the keys of the design
 (`spikes/lumen-feasibility/truth.config.json` and `src/config.js`); the current
-loader accepts all of them except `checks.min_miss_days`, which is being added.
+loader accepts all of them.
 
 | Key | Values | Default |
 | --- | --- | --- |
@@ -404,7 +473,8 @@ loader accepts all of them except `checks.min_miss_days`, which is being added.
 | `checks.date_contradiction` | boolean | `true` |
 | `checks.deadline_claim` | boolean | `true` |
 | `checks.cross_team` | boolean | `true` |
-| `checks.min_miss_days` | integer ≥ 1 | `1` (added after demo v2; no effect at 1) |
+| `checks.min_miss_days` | integer ≥ 1 | `1` |
+| `checks.extensions.<id>` | `{enabled, params}` for each added check | none |
 | `estimates.missing_duration_in_refutation` | `zero_lower_bound` | `zero_lower_bound` |
 
 `checks.min_miss_days` is a reporting filter, not a change to the truth. A miss
@@ -413,12 +483,14 @@ headline findings list and never relabelled "no contradiction found".
 
 Two validation rules, and they are the point:
 
-- The file is validated against `truth.config.schema.json`, being added with
-  `checks.min_miss_days`. An unknown key is an error that names the key. The
-  tool never silently drops a rule or a check.
+- The file is validated against `truth.config.schema.json`. An unknown key is an
+  error that names the key. The tool never silently drops a rule or a check.
 - A known key with an unsupported value is also an error.
   `missing_duration_in_refutation` accepts only `zero_lower_bound`, the safe
   direction; `mark_unknown` is planned.
+
+The file is strict JSON: comments are not allowed. The CLI rewrites the whole
+file with two-space indentation, so hand formatting is not kept.
 
 A config file that the tool cannot fully honour fails, naming the key. Silently
 dropping a rule is the fail-open bug again, applied to configuration.
@@ -477,19 +549,22 @@ accuses everything passes the first row and fails the point.
 
 ## How checks are set up and extended
 
-Users must see how each verification is set up. They will also ask their own AI
-agents to add checks. The design makes that safe: a new check cannot make the
-dashboard say "cannot be true" without a proof. Contract:
+Users must see how each verification is set up. Their AI agents will also add
+checks. The design makes that safe: a new check cannot make the dashboard say
+"cannot be true" without a proof. Contract:
 [check-registry.md](../design/check-registry.md). Agent rules:
 [AGENTS.md](../../spikes/lumen-feasibility/AGENTS.md).
 
 ```text
  sources ─▶ rules ─▶ checks (finders) ─▶ certificate kinds ─▶ independent checker ─▶ results
                           │                                          │
-                          └─▶ signal (no proof) ─▶ "Signals" list, never a contradiction
+                          └─▶ signal (no proof) ─▶ "Warnings" list, never a contradiction
 ```
 
-The dashboard draws this pipeline as the "How it checks" screen.
+The dashboard draws this pipeline as the "How it checks" card on the Checks &
+Rules tab. The card is collapsed on narrow screens. Custom checks show
+"Warnings", not proofs. The engine report still calls the one certificate kind
+"Lower-bound chain". The dashboard shows it as "Earliest-date math".
 
 **Core idea: finders are untrusted, certificate kinds are trusted.** Anyone can
 add a finder, including an AI agent. A finder that claims "cannot be true" must
@@ -497,7 +572,9 @@ emit a certificate of a known kind. Today there is one kind,
 `lower_bound_chain`. The independent checker verifies the certificate against
 the raw files, and the checker decides, not the finder. A finder with no
 certificate can only emit signals. A finder that throws, or whose certificate
-the checker rejects, gives `check_failed`, never "cannot be true".
+the checker rejects, gives `check_failed`, never "cannot be true". An extension
+can emit only signals or certificates of existing kinds. A new certificate kind
+is a core change and needs human review.
 
 | Tier | Meaning | Shown as |
 | --- | --- | --- |
@@ -506,36 +583,48 @@ the checker rejects, gives `check_failed`, never "cannot be true".
 | `signal` | No certificate | "Signal: worth a look, not a proof" |
 
 Lean status is a separate field on each certificate kind: `planned`,
-`in_progress` or `proven`. For `lower_bound_chain` it is `planned`.
+`in_progress` or `proven`. For `lower_bound_chain` it is `planned`. The report
+also carries `meta.lean.status`, which is `planned` today. The soundness proof
+is planned, not built.
 
 **The AI-agent path.**
 
-1. `npm run check:new -- <id> [--signal]` creates the extension file and its
-   test file.
+1. `truth checks new <id> [--signal]` creates the extension file and its test
+   file.
 2. The agent fills in the manifest and `run`, and writes real tests.
-3. `npm run check:validate` must pass. It checks the manifest, the certificate
-   kind and the tests. It runs the finder on the demo data, with today shifted
-   by -30 and +30 days, and with one duration changed. It accepts each
+3. `truth checks enable <id> --reason "..."` switches it on.
+4. `truth checks validate` must pass. It checks the manifest, the certificate
+   kind and the tests. It runs the finder on four scenarios: the demo data,
+   today shifted by -30 and +30 days, and one duration changed. It accepts each
    certificate and rejects a tampered copy.
-4. Enable it under `checks.extensions` in `truth.config.json`.
-5. Run `npm test` and `npm run demo`. The new node appears in the dashboard.
+5. `npm test` must pass. Then `truth run`. The new node appears in the
+   dashboard.
 
 An agent must not: edit `src/checker.js`, add a certificate kind or a claim
 source without human review; read files inside a finder; call the checker or
 import engine, registry or checker modules; emit a finding without a
 certificate (use a signal); weaken, skip or delete tests, or edit the golden
-baseline to pass one; add config keys outside `checks.extensions.<id>`.
+baseline to pass one; add config keys outside the schema; edit the change log
+or `out/`; change config without a reason.
 
 **Threat model.** The design defends against a buggy or over-eager agent, and
-against extension code that interferes with the checker in the same process.
-Extensions run in worker threads with a 10 second timeout and a frozen copy of
-the data. The parent re-checks every proof, then rebuilds every displayed field
-from the accepted certificate, so the finder's own words never reach the screen.
-Each finding must match a claim the core derived from the raw files, and a
-second finding for the same claim becomes `check_failed`. The design does not
-defend against hostile code: an extension is code you run, so review it like any
-dependency. The spike does not sandbox file system or network access from a
-worker. Node's `--permission` model is the next step.
+against extension code that interferes with the checker, the report or other
+checks.
+
+- **Isolation.** Each extension runs in its own Node child process under the
+  permission model (`--permission`). It cannot write files, start child
+  processes, start workers or load addons. It reads only the spike's `src/`,
+  `node_modules/`, `package.json`, the config schema and its own file. Its
+  environment is empty. It has a 128 MB heap, an output size cap and a 10
+  second timeout. A crash or timeout fails only that check's node.
+- **Verification.** The parent re-checks every proof, then rebuilds every
+  displayed field from the accepted certificate, so the finder's own words
+  never reach the screen. Each finding must match a claim the core derived from
+  the raw files, and a second finding for the same claim becomes
+  `check_failed`.
+- **Not defended.** The sandbox does not restrict network access. The import
+  lint in `checks validate` is best effort, not a sandbox. An extension is code
+  you run, so review it like any dependency.
 
 **What needs a human.** A new certificate kind or a new claim source changes the
 checker. That is a core change. It needs human review, its own checker tests and
@@ -545,13 +634,22 @@ a Lean target. Until then its findings show `extension_verified`, not
 ## Demo results
 
 Demo v2, run on 2026-12-14 on fictional Project Lumen: 31 items, 22 of them
-with committed dates, 3 teams, default calendar mode. Tests: 113 engine tests
-pass with 0 failures, and 44 UI tests pass. They include a brute-force
-cross-check on 300 random small plans in both duration cases. The checker
-imports only Node built-ins. Full output:
+with committed dates, 3 teams, default calendar mode. Full output:
 [out/report.md](../../spikes/lumen-feasibility/out/report.md) and the
 machine-readable [out/report.json](../../spikes/lumen-feasibility/out/report.json)
 (`truth-report/v2`, which the [prototype](../../spikes/ui-prototype/) reads).
+
+**Verification state, run on 2026-12-14:**
+
+| Check | Result |
+| --- | --- |
+| Engine tests (`npm test` in `spikes/lumen-feasibility`) | 141 pass, 0 fail |
+| UI tests (`node --test test/*.test.js` in `spikes/ui-prototype`) | 46 pass, 0 fail |
+| `npm run check:validate` | 5 checks valid |
+| 26 demo findings against the golden baseline | Match (`test/registry.test.js`) |
+
+The engine tests include a brute-force cross-check on 300 random small plans.
+The checker imports only Node built-ins.
 
 | Finding | Result | Days from hard facts · rules · estimates | First "decide now" option |
 | --- | --- | --- | --- |
@@ -563,15 +661,29 @@ machine-readable [out/report.json](../../spikes/lumen-feasibility/out/report.jso
 The summary lists 7 contradictions across 6 distinct items, because the
 launch appears both in the status report and in the tracker.
 
-**Check registry refactor.** The engine now runs checks through a registry.
-`npm run check:validate` reports all 5 checks valid on 4 scenarios (demo data,
-today -30, today +30, one duration +5). Verdicts match the pre-refactor
-baseline: 7 contradictions, 19 no contradiction found, 0 unknown, 0
-`check_failed`.
+**Check registry.** The engine runs checks through a registry. Verdicts match
+the pre-refactor baseline: 7 contradictions, 19 no contradiction found, 0
+unknown, 0 `check_failed`. All 26 findings keep the same verdicts and the same
+option sets as the pre-refactor report; only the option order changed. The
+golden test fixes each finding's options and their order. The engine sorts
+options by priority, with a rule waiver last.
 
 **Two example signal extensions.** `done_with_open_blocker` and `stale_export`
 are signal checks. They produce 0 signals on the demo data, because no item
-triggers them.
+triggers them. So the Warnings list is not shown with data in the demo.
+
+**First-visit review.** A reviewer in the role of a project manager who reads
+little, using the Gemini 4 Neon model, rated the first visit "Mostly". It gave
+12 findings. All 12 are fixed. The main fixes:
+
+- The home card never suggests a rule waiver first.
+- The pill reads "How it's checked" and has no check mark.
+- "?" explains how to read the page.
+- The dashboard shows a read-only cue.
+- Each date has a source badge.
+- Rules have plain names.
+
+The review notes are not in the repo.
 
 **What changed from demo v1:**
 - **Fails closed.** Every verdict and sentence comes from data the checker
@@ -590,18 +702,28 @@ triggers them.
   is met. The tool never shows an estimated "saves N days".
 - **Noise threshold.** `checks.min_miss_days` (default 1) sets the smallest
   miss that counts as a contradiction. Smaller misses are reported as
-  `below_threshold`. Tested end to end: a config exported from the prototype
-  with `min_miss_days: 2` is accepted by the engine, and LUM-137's 1-day miss
-  becomes `below_threshold`.
+  `below_threshold`.
 - **Strict config.** `truth.config.json` is validated against a JSON Schema.
   Unknown keys are rejected, so a typo cannot silently turn off a check.
+- **Agent-driven.** The CLI, the change log and `report.changes` exist. The
+  dashboard is read-only.
 
-**Not yet shown by the demo:**
-- working-day mode on the headline (it is configurable and tested, but off by
-  default)
-- the weekly watch
-- the Lean proof (planned)
-- any real tracker data
+**Known gaps:**
+- The Lean soundness proof is planned, not built (`meta.lean.status` is
+  `planned`).
+- Extensions are sandboxed for files, processes and environment, but not for
+  network access.
+- History snapshot file names contain ":" (an ISO timestamp). That is not valid
+  on Windows.
+- The engine report still uses the term "Lower-bound chain". The dashboard
+  relabels it "Earliest-date math".
+- CLI writes re-serialise the config JSON. The file is strict JSON, so there
+  are no comments to lose, but hand formatting is not kept.
+- The demo data triggers 0 signals.
+- Working-day mode on the headline is configurable and tested, but off by
+  default.
+- The weekly watch, the printable standalone verifier and any real tracker data
+  are not in the demo.
 
 ## Why this is different
 
@@ -677,14 +799,23 @@ clarifying sentence, as a separate change.
 All durations are **estimates for agent-built work**, not measurements. The
 Lean step has the widest error bar.
 
-**Done in the spike:** the check registry, the extension path for AI agents
-(`check:new`, `check:validate`), the pipeline in `out/report.json`, and the
-dashboard screens that read it (Overview, How it checks, add-a-check panel).
+**Done in the spike:**
+
+- The check registry and the extension path for AI agents (`truth checks new`,
+  `truth checks validate`).
+- The `truth` CLI, the change log and `report.changes`, with 20 runs of history.
+- Extensions sandboxed in a Node child process with `--permission`, an empty
+  environment, a heap cap, an output cap and a timeout.
+- The read-only dashboard: Dates and Checks & Rules, the date detail page, the
+  Trust & audit drawer and "Ask agent" requests.
+- A first-visit review, with all 12 findings fixed.
 
 **Next steps beyond the current plan:**
 
-- Sandbox extensions with Node's `--permission` model.
-- A demo row that triggers a signal, so the Signals list is shown with data.
+- Restrict network access for extensions.
+- Write history snapshot names that are valid on Windows (no ":").
+- A demo row that triggers a signal, so the Warnings list is shown with data.
+- Show "Earliest-date math" in the engine report, not only in the dashboard.
 - The Lean proof that `lower_bound_chain` is sound. Still planned, not built.
 
 ### Step 1 (now) — Repair the checker, re-run the demo
@@ -740,15 +871,17 @@ Estimate: 3–5 weeks. Widest error bar in the plan.
 
 ### Step 4 — The usable tool
 
-- Library and CLI on real exports: CSV and TSV/JSON readers, alias table,
-  column picker, coverage report, duplicate-ID rejection.
+- The CLI exists in the spike. Extend it to real exports: CSV and TSV/JSON
+  readers, alias table, column picker, coverage report, duplicate-ID
+  rejection.
 - The date question end to end, with attribution and receipts.
 - Typed rule templates with read-back and link preview.
 - Weekly watch on stored assumptions.
-- Local page: drag-drop, verdicts, one-click proof, dispute, receipt. No
+- Local read-only page: load a report, verdicts, one-click proof, receipt. No
   network calls.
-- Assistant skill alongside: the assistant reads the export through its own
-  connector, runs the CLI, explains the verdict. It never decides one.
+- Agent guide (`AGENTS.md`) is in the spike. Test it with other agents: the
+  agent reads the export through its own connector, runs the CLI and explains
+  the verdict. It never decides one.
 - Use it on your own programme every week. Nothing ships before it is used.
 
 **Gate.** Four consecutive weekly runs with no false "cannot be true". Three
