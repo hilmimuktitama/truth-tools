@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lumen feasibility configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["calendar", "rules", "labels", "checks", "estimates"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "weekend", "holidays"],
+      "properties": {
+        "mode": { "enum": ["calendar", "working_days"] },
+        "weekend": {
+          "description": "Sunday is 0. At least one weekday must remain available.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 6 },
+          "not": {
+            "allOf": [
+              { "contains": { "const": 0 } },
+              { "contains": { "const": 1 } },
+              { "contains": { "const": 2 } },
+              { "contains": { "const": 3 } },
+              { "contains": { "const": 4 } },
+              { "contains": { "const": 5 } },
+              { "contains": { "const": 6 } }
+            ]
+          }
+        },
+        "holidays": { "type": "array", "items": { "type": "string", "format": "date" } }
+      }
+    },
+    "rules": {
+      "description": "Rule IDs must be unique across templates. compileConfig checks ID uniqueness.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "template", "params"],
+        "properties": {
+          "id": { "$ref": "#/$defs/name" },
+          "template": { "enum": ["freeze_before", "handoff_buffer"] },
+          "params": { "type": "object" }
+        },
+        "if": { "properties": { "template": { "const": "freeze_before" } } },
+        "then": { "properties": { "params": { "$ref": "#/$defs/freeze" } } },
+        "else": {
+          "if": { "properties": { "template": { "const": "handoff_buffer" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/handoff" } } }
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contradiction", "no_contradiction_found", "unknown", "check_failed"],
+      "properties": {
+        "contradiction": { "$ref": "#/$defs/name" },
+        "no_contradiction_found": { "$ref": "#/$defs/name" },
+        "unknown": { "$ref": "#/$defs/name" },
+        "check_failed": { "$ref": "#/$defs/name" }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date_contradiction", "deadline_claim", "cross_team"],
+      "properties": {
+        "date_contradiction": { "type": "boolean" },
+        "deadline_claim": { "type": "boolean" },
+        "cross_team": { "type": "boolean" },
+        "min_miss_days": {
+          "description": "Smaller verified misses are listed separately as below_threshold.",
+          "type": "integer", "minimum": 1, "maximum": 9007199254740991, "default": 1
+        },
+        "extensions": {
+          "description": "Optional checks added under src/checks/extensions, keyed by extension id. compileConfig rejects unknown ids and validates params against each manifest.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["enabled"],
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "params": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "estimates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missing_duration_in_refutation"],
+      "properties": {
+        "missing_duration_in_refutation": { "const": "zero_lower_bound" }
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "\\S" },
+    "names": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/name" } },
+    "days": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "freeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "milestone_ids"],
+      "properties": {
+        "days": { "$ref": "#/$defs/days" },
+        "milestone_ids": { "$ref": "#/$defs/names" }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "if": {
+        "required": ["applies_to"],
+        "properties": { "applies_to": { "const": "into_non_milestones" } }
+      },
+      "then": {
+        "additionalProperties": false,
+        "required": ["days", "applies_to"],
+        "properties": {
+          "days": { "$ref": "#/$defs/days" },
+          "applies_to": { "const": "into_non_milestones" }
+        }
+      },
+      "else": {
+        "additionalProperties": false,
+        "required": ["days", "into_types"],
+        "properties": {
+          "days": { "$ref": "#/$defs/days" },
+          "applies_to": { "const": "into_types" },
+          "into_types": { "$ref": "#/$defs/names" }
+        }
+      }
+    }
+  }
+}

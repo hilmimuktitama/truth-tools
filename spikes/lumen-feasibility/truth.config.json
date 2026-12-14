@@ -1,0 +1,37 @@
+{
+  "$schema": "./truth.config.schema.json",
+  "calendar": {
+    "mode": "calendar",
+    "weekend": [6, 0],
+    "holidays": ["2026-12-25"]
+  },
+  "rules": [
+    {
+      "id": "R-FREEZE",
+      "template": "freeze_before",
+      "params": { "days": 5, "milestone_ids": ["LUM-130"] }
+    },
+    {
+      "id": "R-QA",
+      "template": "handoff_buffer",
+      "params": { "days": 3, "applies_to": "into_non_milestones" }
+    }
+  ],
+  "labels": {
+    "contradiction": "Cannot be true",
+    "no_contradiction_found": "No contradiction found",
+    "unknown": "Unknown",
+    "check_failed": "Could not be verified"
+  },
+  "checks": {
+    "date_contradiction": true,
+    "deadline_claim": true,
+    "cross_team": true,
+    "min_miss_days": 1,
+    "extensions": {
+      "done_with_open_blocker": { "enabled": true, "params": {} },
+      "stale_export": { "enabled": true, "params": { "max_age_days": 7 } }
+    }
+  },
+  "estimates": { "missing_duration_in_refutation": "zero_lower_bound" }
+}

@@ -1,0 +1,2599 @@
+{
+ "summary": {
+  "contradictions": 7,
+  "below_threshold": 0,
+  "unknown": 0,
+  "check_failed": 0,
+  "no_contradiction_found": 19,
+  "items_checked": 22
+ },
+ "findings": [
+  {
+   "id": "C1-LAUNCH",
+   "kind": "deadline_claim",
+   "status": "checked",
+   "check_kind": "deadline_claim",
+   "subject": {
+    "item": "LUM-130",
+    "title": "Launch: Lumen general availability",
+    "team": "Platform",
+    "committed_date": "2027-01-20",
+    "source": "status_report"
+   },
+   "misses_by_days": 3,
+   "earliest_possible": "2027-01-23",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2027-01-04",
+     "days": 21,
+     "date": "2027-01-04"
+    },
+    {
+     "step": 2,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "estimate",
+     "detail": "minimum work is 6 days",
+     "days": 6,
+     "date": "2027-01-10"
+    },
+    {
+     "step": 3,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-141",
+     "days": 3,
+     "date": "2027-01-13"
+    },
+    {
+     "step": 4,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "estimate",
+     "detail": "After LUM-141, minimum work is 5 days",
+     "days": 5,
+     "date": "2027-01-18"
+    },
+    {
+     "step": 5,
+     "item": "LUM-130",
+     "title": "Launch: Lumen general availability",
+     "fact_type": "rule",
+     "detail": "R-FREEZE adds a 5-day code freeze after LUM-142",
+     "days": 5,
+     "date": "2027-01-23"
+    },
+    {
+     "step": 6,
+     "item": "LUM-130",
+     "title": "Launch: Lumen general availability",
+     "fact_type": "estimate",
+     "detail": "After LUM-142, the milestone adds no further work",
+     "days": 0,
+     "date": "2027-01-23"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 21,
+    "rule_days": 8,
+    "estimate_days": 11
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 21,
+      "to": 18,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-141",
+      "text": "Unblock LUM-141 by 2027-01-01"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-FREEZE",
+      "text": "Shorten R-FREEZE from 5 to 2 days"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-141 to cut at least 3 days of work"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-142 to cut at least 3 days of work"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-141 at 3 days instead of 6 — only if you have evidence"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-142 at 2 days instead of 5 — only if you have evidence"
+     },
+     {
+      "from": 3,
+      "to": 0,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-QA",
+      "text": "Waive R-QA"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-23",
+      "text": "Plan for 2027-01-23 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-23",
+       "meets_commitment": false
+      }
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-142",
+      "source": "LUM-141",
+      "effect": {
+       "new_earliest": "2026-12-26",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-142 from LUM-141 (changes the plan) — new earliest: 2026-12-26"
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-130",
+      "source": "LUM-142",
+      "effect": {
+       "new_earliest": "2026-12-26",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-130 from LUM-142 (changes the plan) — new earliest: 2026-12-26"
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-20 = day 37 from today",
+     "LUM-141 blocked until 2027-01-04 (day 21)",
+     "R-QA: LUM-141 -> LUM-142 +3 days",
+     "R-FREEZE: LUM-142 -> LUM-130 +5 days",
+     "chain total 40 days > deadline 37 days (misses by 3)"
+    ]
+   },
+   "certificate": {
+    "claimId": "C1-LAUNCH",
+    "case": "min",
+    "deadline": "2027-01-20",
+    "deadlineDay": 37,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-141",
+     "day": 21,
+     "runningDays": 21,
+     "date": "2027-01-04"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-141",
+      "days": 6,
+      "runningDays": 27
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-142",
+       "LUM-141"
+      ],
+      "days": 3,
+      "runningDays": 30
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-142",
+      "days": 5,
+      "runningDays": 35
+     },
+     {
+      "kind": "rule",
+      "rule": "R-FREEZE",
+      "edge": [
+       "LUM-130",
+       "LUM-142"
+      ],
+      "days": 5,
+      "runningDays": 40
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-130",
+      "days": 0,
+      "runningDays": 40
+     }
+    ],
+    "totalDays": 40,
+    "missesByDays": 3
+   },
+   "headline": "Cannot be true — misses by at least 3 days"
+  },
+  {
+   "id": "C2-PAYMENTS-GA",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "deadline_claim",
+   "subject": {
+    "item": "LUM-118",
+    "title": "Payments GA candidate cut",
+    "team": "Payments",
+    "committed_date": "2027-01-14",
+    "source": "status_report"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 4 items in LUM-118's scope (the claim item and its transitive prerequisites)",
+     "all 4 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-118 ends 2027-01-14 or earlier (day 30 <= 31)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "C2-PAYMENTS-GA",
+    "case": "min",
+    "deadline": "2027-01-14",
+    "deadlineDay": 31,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-113",
+      "start": 0,
+      "end": 5,
+      "days": 5
+     },
+     {
+      "id": "LUM-118",
+      "start": 30,
+      "end": 30,
+      "days": 0
+     }
+    ],
+    "claimEndDay": 30
+   }
+  },
+  {
+   "id": "C3-MOBILE-V3",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "deadline_claim",
+   "subject": {
+    "item": "LUM-120",
+    "title": "Mobile v3.0 feature complete",
+    "team": "Mobile",
+    "committed_date": "2027-02-20",
+    "source": "status_report"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 6 items in LUM-120's scope (the claim item and its transitive prerequisites)",
+     "all 6 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-120 ends 2027-02-20 or earlier (day 43 <= 68)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "C3-MOBILE-V3",
+    "case": "min",
+    "deadline": "2027-02-20",
+    "deadlineDay": 68,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-121",
+      "start": 33,
+      "end": 38,
+      "days": 5
+     },
+     {
+      "id": "LUM-122",
+      "start": 41,
+      "end": 43,
+      "days": 2
+     },
+     {
+      "id": "LUM-123",
+      "start": 0,
+      "end": 6,
+      "days": 6
+     },
+     {
+      "id": "LUM-120",
+      "start": 43,
+      "end": 43,
+      "days": 0
+     }
+    ],
+    "claimEndDay": 43
+   }
+  },
+  {
+   "id": "C4-MOBILE-PAYMENTS",
+   "kind": "cross_team",
+   "status": "checked",
+   "check_kind": "cross_team",
+   "subject": {
+    "item": "LUM-112",
+    "title": "Payments API implementation",
+    "team": "Payments",
+    "committed_date": "2027-01-10",
+    "source": "status_report",
+    "consumer": "LUM-121",
+    "consumer_team": "Mobile"
+   },
+   "misses_by_days": 3,
+   "earliest_possible": "2027-01-13",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-111",
+     "title": "Payments API contract freeze",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2026-12-31",
+     "days": 17,
+     "date": "2026-12-31"
+    },
+    {
+     "step": 2,
+     "item": "LUM-111",
+     "title": "Payments API contract freeze",
+     "fact_type": "estimate",
+     "detail": "minimum work is 4 days",
+     "days": 4,
+     "date": "2027-01-04"
+    },
+    {
+     "step": 3,
+     "item": "LUM-112",
+     "title": "Payments API implementation",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-111",
+     "days": 3,
+     "date": "2027-01-07"
+    },
+    {
+     "step": 4,
+     "item": "LUM-112",
+     "title": "Payments API implementation",
+     "fact_type": "estimate",
+     "detail": "After LUM-111, minimum work is 6 days",
+     "days": 6,
+     "date": "2027-01-13"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 17,
+    "rule_days": 3,
+    "estimate_days": 10
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 17,
+      "to": 14,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-111",
+      "text": "Unblock LUM-111 by 2026-12-28"
+     },
+     {
+      "from": 4,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-111",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-111 to cut at least 3 days of work"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-112",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-112 to cut at least 3 days of work"
+     },
+     {
+      "from": 4,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-111",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-111 at 1 day instead of 4 — only if you have evidence"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-112",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-112 at 3 days instead of 6 — only if you have evidence"
+     },
+     {
+      "from": 3,
+      "to": 0,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-QA",
+      "text": "Waive R-QA"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-13",
+      "text": "Plan for 2027-01-13 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-13",
+       "meets_commitment": false
+      }
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-112",
+      "source": "LUM-111",
+      "effect": {
+       "new_earliest": "2026-12-20",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-112 from LUM-111 (changes the plan) — new earliest: 2026-12-20"
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-10 = day 27 from today",
+     "LUM-111 blocked until 2026-12-31 (day 17)",
+     "R-QA: LUM-111 -> LUM-112 +3 days",
+     "chain total 30 days > deadline 27 days (misses by 3)"
+    ]
+   },
+   "certificate": {
+    "claimId": "C4-MOBILE-PAYMENTS",
+    "case": "min",
+    "deadline": "2027-01-10",
+    "deadlineDay": 27,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-111",
+     "day": 17,
+     "runningDays": 17,
+     "date": "2026-12-31"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-111",
+      "days": 4,
+      "runningDays": 21
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-112",
+       "LUM-111"
+      ],
+      "days": 3,
+      "runningDays": 24
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-112",
+      "days": 6,
+      "runningDays": 30
+     }
+    ],
+    "totalDays": 30,
+    "missesByDays": 3
+   },
+   "headline": "Cannot be true — misses by at least 3 days"
+  },
+  {
+   "id": "tracker:LUM-111",
+   "kind": "date_contradiction",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-111",
+    "title": "Payments API contract freeze",
+    "team": "Payments",
+    "committed_date": "2027-01-02",
+    "source": "tracker"
+   },
+   "misses_by_days": 2,
+   "earliest_possible": "2027-01-04",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-111",
+     "title": "Payments API contract freeze",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2026-12-31",
+     "days": 17,
+     "date": "2026-12-31"
+    },
+    {
+     "step": 2,
+     "item": "LUM-111",
+     "title": "Payments API contract freeze",
+     "fact_type": "estimate",
+     "detail": "minimum work is 4 days",
+     "days": 4,
+     "date": "2027-01-04"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 17,
+    "rule_days": 0,
+    "estimate_days": 4
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 17,
+      "to": 15,
+      "effect": {
+       "new_earliest": "2027-01-02",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-111",
+      "text": "Unblock LUM-111 by 2026-12-29"
+     },
+     {
+      "from": 4,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-02",
+       "meets_commitment": true
+      },
+      "item": "LUM-111",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-111 to cut at least 2 days of work"
+     },
+     {
+      "from": 4,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-02",
+       "meets_commitment": true
+      },
+      "item": "LUM-111",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-111 at 2 days instead of 4 — only if you have evidence"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-04",
+      "text": "Plan for 2027-01-04 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-04",
+       "meets_commitment": false
+      }
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-02 = day 19 from today",
+     "LUM-111 blocked until 2026-12-31 (day 17)",
+     "chain total 21 days > deadline 19 days (misses by 2)"
+    ]
+   },
+   "certificate": {
+    "claimId": "tracker:LUM-111",
+    "case": "min",
+    "deadline": "2027-01-02",
+    "deadlineDay": 19,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-111",
+     "day": 17,
+     "runningDays": 17,
+     "date": "2026-12-31"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-111",
+      "days": 4,
+      "runningDays": 21
+     }
+    ],
+    "totalDays": 21,
+    "missesByDays": 2
+   },
+   "headline": "Cannot be true — misses by at least 2 days"
+  },
+  {
+   "id": "tracker:LUM-112",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-112",
+    "title": "Payments API implementation",
+    "team": "Payments",
+    "committed_date": "2027-01-15",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-112's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-112 ends 2027-01-15 or earlier (day 30 <= 32)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-112",
+    "case": "min",
+    "deadline": "2027-01-15",
+    "deadlineDay": 32,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     }
+    ],
+    "claimEndDay": 30
+   }
+  },
+  {
+   "id": "tracker:LUM-113",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-113",
+    "title": "Reconciliation backfill",
+    "team": "Payments",
+    "committed_date": "2027-01-08",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-113's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-113 ends 2027-01-08 or earlier (day 5 <= 25)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-113",
+    "case": "min",
+    "deadline": "2027-01-08",
+    "deadlineDay": 25,
+    "schedule": [
+     {
+      "id": "LUM-113",
+      "start": 0,
+      "end": 5,
+      "days": 5
+     }
+    ],
+    "claimEndDay": 5
+   }
+  },
+  {
+   "id": "tracker:LUM-114",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-114",
+    "title": "Refund flow migration",
+    "team": "Payments",
+    "committed_date": "2027-01-20",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-114's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-114 ends 2027-01-20 or earlier (day 28 <= 37)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-114",
+    "case": "min",
+    "deadline": "2027-01-20",
+    "deadlineDay": 37,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-114",
+      "start": 24,
+      "end": 28,
+      "days": 4
+     }
+    ],
+    "claimEndDay": 28
+   }
+  },
+  {
+   "id": "tracker:LUM-115",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-115",
+    "title": "Payout scheduler hardening",
+    "team": "Payments",
+    "committed_date": "2027-01-22",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 3 items in LUM-115's scope (the claim item and its transitive prerequisites)",
+     "all 3 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-115 ends 2027-01-22 or earlier (day 38 <= 39)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-115",
+    "case": "min",
+    "deadline": "2027-01-22",
+    "deadlineDay": 39,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-115",
+      "start": 33,
+      "end": 38,
+      "days": 5
+     }
+    ],
+    "claimEndDay": 38
+   }
+  },
+  {
+   "id": "tracker:LUM-118",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-118",
+    "title": "Payments GA candidate cut",
+    "team": "Payments",
+    "committed_date": "2027-01-14",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 4 items in LUM-118's scope (the claim item and its transitive prerequisites)",
+     "all 4 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-118 ends 2027-01-14 or earlier (day 30 <= 31)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-118",
+    "case": "min",
+    "deadline": "2027-01-14",
+    "deadlineDay": 31,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-113",
+      "start": 0,
+      "end": 5,
+      "days": 5
+     },
+     {
+      "id": "LUM-118",
+      "start": 30,
+      "end": 30,
+      "days": 0
+     }
+    ],
+    "claimEndDay": 30
+   }
+  },
+  {
+   "id": "tracker:LUM-120",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-120",
+    "title": "Mobile v3.0 feature complete",
+    "team": "Mobile",
+    "committed_date": "2027-02-20",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 6 items in LUM-120's scope (the claim item and its transitive prerequisites)",
+     "all 6 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-120 ends 2027-02-20 or earlier (day 43 <= 68)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-120",
+    "case": "min",
+    "deadline": "2027-02-20",
+    "deadlineDay": 68,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-121",
+      "start": 33,
+      "end": 38,
+      "days": 5
+     },
+     {
+      "id": "LUM-122",
+      "start": 41,
+      "end": 43,
+      "days": 2
+     },
+     {
+      "id": "LUM-123",
+      "start": 0,
+      "end": 6,
+      "days": 6
+     },
+     {
+      "id": "LUM-120",
+      "start": 43,
+      "end": 43,
+      "days": 0
+     }
+    ],
+    "claimEndDay": 43
+   }
+  },
+  {
+   "id": "tracker:LUM-121",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-121",
+    "title": "Mobile checkout integration",
+    "team": "Mobile",
+    "committed_date": "2027-01-24",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 3 items in LUM-121's scope (the claim item and its transitive prerequisites)",
+     "all 3 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-121 ends 2027-01-24 or earlier (day 38 <= 41)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-121",
+    "case": "min",
+    "deadline": "2027-01-24",
+    "deadlineDay": 41,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-121",
+      "start": 33,
+      "end": 38,
+      "days": 5
+     }
+    ],
+    "claimEndDay": 38
+   }
+  },
+  {
+   "id": "tracker:LUM-122",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-122",
+    "title": "Mobile checkout QA pass",
+    "team": "Mobile",
+    "committed_date": "2027-02-05",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 4 items in LUM-122's scope (the claim item and its transitive prerequisites)",
+     "all 4 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-122 ends 2027-02-05 or earlier (day 43 <= 53)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-122",
+    "case": "min",
+    "deadline": "2027-02-05",
+    "deadlineDay": 53,
+    "schedule": [
+     {
+      "id": "LUM-111",
+      "start": 17,
+      "end": 21,
+      "days": 4
+     },
+     {
+      "id": "LUM-112",
+      "start": 24,
+      "end": 30,
+      "days": 6
+     },
+     {
+      "id": "LUM-121",
+      "start": 33,
+      "end": 38,
+      "days": 5
+     },
+     {
+      "id": "LUM-122",
+      "start": 41,
+      "end": 43,
+      "days": 2
+     }
+    ],
+    "claimEndDay": 43
+   }
+  },
+  {
+   "id": "tracker:LUM-123",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-123",
+    "title": "Mobile offline mode polish",
+    "team": "Mobile",
+    "committed_date": "2027-02-10",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-123's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-123 ends 2027-02-10 or earlier (day 6 <= 58)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-123",
+    "case": "min",
+    "deadline": "2027-02-10",
+    "deadlineDay": 58,
+    "schedule": [
+     {
+      "id": "LUM-123",
+      "start": 0,
+      "end": 6,
+      "days": 6
+     }
+    ],
+    "claimEndDay": 6
+   }
+  },
+  {
+   "id": "tracker:LUM-124",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-124",
+    "title": "Mobile accessibility fixes",
+    "team": "Mobile",
+    "committed_date": "2027-01-29",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-124's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-124 ends 2027-01-29 or earlier (day 3 <= 46)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-124",
+    "case": "min",
+    "deadline": "2027-01-29",
+    "deadlineDay": 46,
+    "schedule": [
+     {
+      "id": "LUM-124",
+      "start": 0,
+      "end": 3,
+      "days": 3
+     }
+    ],
+    "claimEndDay": 3
+   }
+  },
+  {
+   "id": "tracker:LUM-128",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-128",
+    "title": "Localization: ES + PT",
+    "team": "Mobile",
+    "committed_date": "2027-01-22",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-128's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-128 ends 2027-01-22 or earlier (day 4 <= 39)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-128",
+    "case": "min",
+    "deadline": "2027-01-22",
+    "deadlineDay": 39,
+    "schedule": [
+     {
+      "id": "LUM-128",
+      "start": 0,
+      "end": 4,
+      "days": 4
+     }
+    ],
+    "claimEndDay": 4
+   }
+  },
+  {
+   "id": "tracker:LUM-130",
+   "kind": "date_contradiction",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-130",
+    "title": "Launch: Lumen general availability",
+    "team": "Platform",
+    "committed_date": "2027-01-20",
+    "source": "tracker"
+   },
+   "misses_by_days": 3,
+   "earliest_possible": "2027-01-23",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2027-01-04",
+     "days": 21,
+     "date": "2027-01-04"
+    },
+    {
+     "step": 2,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "estimate",
+     "detail": "minimum work is 6 days",
+     "days": 6,
+     "date": "2027-01-10"
+    },
+    {
+     "step": 3,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-141",
+     "days": 3,
+     "date": "2027-01-13"
+    },
+    {
+     "step": 4,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "estimate",
+     "detail": "After LUM-141, minimum work is 5 days",
+     "days": 5,
+     "date": "2027-01-18"
+    },
+    {
+     "step": 5,
+     "item": "LUM-130",
+     "title": "Launch: Lumen general availability",
+     "fact_type": "rule",
+     "detail": "R-FREEZE adds a 5-day code freeze after LUM-142",
+     "days": 5,
+     "date": "2027-01-23"
+    },
+    {
+     "step": 6,
+     "item": "LUM-130",
+     "title": "Launch: Lumen general availability",
+     "fact_type": "estimate",
+     "detail": "After LUM-142, the milestone adds no further work",
+     "days": 0,
+     "date": "2027-01-23"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 21,
+    "rule_days": 8,
+    "estimate_days": 11
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 21,
+      "to": 18,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-141",
+      "text": "Unblock LUM-141 by 2027-01-01"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-FREEZE",
+      "text": "Shorten R-FREEZE from 5 to 2 days"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-141 to cut at least 3 days of work"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-142 to cut at least 3 days of work"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-141 at 3 days instead of 6 — only if you have evidence"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-142 at 2 days instead of 5 — only if you have evidence"
+     },
+     {
+      "from": 3,
+      "to": 0,
+      "effect": {
+       "new_earliest": "2027-01-20",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-QA",
+      "text": "Waive R-QA"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-23",
+      "text": "Plan for 2027-01-23 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-23",
+       "meets_commitment": false
+      }
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-142",
+      "source": "LUM-141",
+      "effect": {
+       "new_earliest": "2026-12-26",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-142 from LUM-141 (changes the plan) — new earliest: 2026-12-26"
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-130",
+      "source": "LUM-142",
+      "effect": {
+       "new_earliest": "2026-12-26",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-130 from LUM-142 (changes the plan) — new earliest: 2026-12-26"
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-20 = day 37 from today",
+     "LUM-141 blocked until 2027-01-04 (day 21)",
+     "R-QA: LUM-141 -> LUM-142 +3 days",
+     "R-FREEZE: LUM-142 -> LUM-130 +5 days",
+     "chain total 40 days > deadline 37 days (misses by 3)"
+    ]
+   },
+   "certificate": {
+    "claimId": "tracker:LUM-130",
+    "case": "min",
+    "deadline": "2027-01-20",
+    "deadlineDay": 37,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-141",
+     "day": 21,
+     "runningDays": 21,
+     "date": "2027-01-04"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-141",
+      "days": 6,
+      "runningDays": 27
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-142",
+       "LUM-141"
+      ],
+      "days": 3,
+      "runningDays": 30
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-142",
+      "days": 5,
+      "runningDays": 35
+     },
+     {
+      "kind": "rule",
+      "rule": "R-FREEZE",
+      "edge": [
+       "LUM-130",
+       "LUM-142"
+      ],
+      "days": 5,
+      "runningDays": 40
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-130",
+      "days": 0,
+      "runningDays": 40
+     }
+    ],
+    "totalDays": 40,
+    "missesByDays": 3
+   },
+   "headline": "Cannot be true — misses by at least 3 days"
+  },
+  {
+   "id": "tracker:LUM-131",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-131",
+    "title": "Launch on-call runbooks",
+    "team": "Platform",
+    "committed_date": "2027-01-08",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-131's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-131 ends 2027-01-08 or earlier (day 3 <= 25)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-131",
+    "case": "min",
+    "deadline": "2027-01-08",
+    "deadlineDay": 25,
+    "schedule": [
+     {
+      "id": "LUM-131",
+      "start": 0,
+      "end": 3,
+      "days": 3
+     }
+    ],
+    "claimEndDay": 3
+   }
+  },
+  {
+   "id": "tracker:LUM-132",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-132",
+    "title": "Load test at 2x forecast",
+    "team": "Platform",
+    "committed_date": "2027-01-06",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-132's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-132 ends 2027-01-06 or earlier (day 23 <= 23)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-132",
+    "case": "min",
+    "deadline": "2027-01-06",
+    "deadlineDay": 23,
+    "schedule": [
+     {
+      "id": "LUM-133",
+      "start": 14,
+      "end": 16,
+      "days": 2
+     },
+     {
+      "id": "LUM-132",
+      "start": 19,
+      "end": 23,
+      "days": 4
+     }
+    ],
+    "claimEndDay": 23
+   }
+  },
+  {
+   "id": "tracker:LUM-133",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-133",
+    "title": "Production capacity reservation",
+    "team": "Platform",
+    "committed_date": "2026-12-31",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 1 items in LUM-133's scope (the claim item and its transitive prerequisites)",
+     "all 1 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-133 ends 2026-12-31 or earlier (day 16 <= 17)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-133",
+    "case": "min",
+    "deadline": "2026-12-31",
+    "deadlineDay": 17,
+    "schedule": [
+     {
+      "id": "LUM-133",
+      "start": 14,
+      "end": 16,
+      "days": 2
+     }
+    ],
+    "claimEndDay": 16
+   }
+  },
+  {
+   "id": "tracker:LUM-134",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-134",
+    "title": "Audit log retention configuration",
+    "team": "Platform",
+    "committed_date": "2027-01-05",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-134's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-134 ends 2027-01-05 or earlier (day 5 <= 22)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-134",
+    "case": "min",
+    "deadline": "2027-01-05",
+    "deadlineDay": 22,
+    "schedule": [
+     {
+      "id": "LUM-135",
+      "start": 0,
+      "end": 0,
+      "days": 0
+     },
+     {
+      "id": "LUM-134",
+      "start": 3,
+      "end": 5,
+      "days": 2
+     }
+    ],
+    "claimEndDay": 5
+   }
+  },
+  {
+   "id": "tracker:LUM-137",
+   "kind": "date_contradiction",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-137",
+    "title": "Disaster recovery rehearsal",
+    "team": "Platform",
+    "committed_date": "2027-01-10",
+    "source": "tracker"
+   },
+   "misses_by_days": 1,
+   "earliest_possible": "2027-01-11",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-133",
+     "title": "Production capacity reservation",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2026-12-28",
+     "days": 14,
+     "date": "2026-12-28"
+    },
+    {
+     "step": 2,
+     "item": "LUM-133",
+     "title": "Production capacity reservation",
+     "fact_type": "estimate",
+     "detail": "minimum work is 2 days",
+     "days": 2,
+     "date": "2026-12-30"
+    },
+    {
+     "step": 3,
+     "item": "LUM-132",
+     "title": "Load test at 2x forecast",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-133",
+     "days": 3,
+     "date": "2027-01-02"
+    },
+    {
+     "step": 4,
+     "item": "LUM-132",
+     "title": "Load test at 2x forecast",
+     "fact_type": "estimate",
+     "detail": "After LUM-133, minimum work is 4 days",
+     "days": 4,
+     "date": "2027-01-06"
+    },
+    {
+     "step": 5,
+     "item": "LUM-137",
+     "title": "Disaster recovery rehearsal",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-132",
+     "days": 3,
+     "date": "2027-01-09"
+    },
+    {
+     "step": 6,
+     "item": "LUM-137",
+     "title": "Disaster recovery rehearsal",
+     "fact_type": "estimate",
+     "detail": "After LUM-132, minimum work is 2 days",
+     "days": 2,
+     "date": "2027-01-11"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 14,
+    "rule_days": 6,
+    "estimate_days": 8
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 14,
+      "to": 13,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-133",
+      "text": "Unblock LUM-133 by 2026-12-27"
+     },
+     {
+      "from": 3,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-09",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-QA",
+      "text": "Shorten R-QA from 3 to 2 days"
+     },
+     {
+      "from": 2,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-133",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-133 to cut at least 1 day of work"
+     },
+     {
+      "from": 4,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-132",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-132 to cut at least 1 day of work"
+     },
+     {
+      "from": 2,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-137",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-137 to cut at least 1 day of work"
+     },
+     {
+      "from": 2,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-133",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-133 at 1 day instead of 2 — only if you have evidence"
+     },
+     {
+      "from": 4,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-132",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-132 at 3 days instead of 4 — only if you have evidence"
+     },
+     {
+      "from": 2,
+      "to": 1,
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": true
+      },
+      "item": "LUM-137",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-137 at 1 day instead of 2 — only if you have evidence"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-11",
+      "text": "Plan for 2027-01-11 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-11",
+       "meets_commitment": false
+      }
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-132",
+      "source": "LUM-133",
+      "effect": {
+       "new_earliest": "2026-12-23",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-132 from LUM-133 (changes the plan) — new earliest: 2026-12-23"
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-137",
+      "source": "LUM-132",
+      "effect": {
+       "new_earliest": "2026-12-16",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-137 from LUM-132 (changes the plan) — new earliest: 2026-12-16"
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-10 = day 27 from today",
+     "LUM-133 blocked until 2026-12-28 (day 14)",
+     "R-QA: LUM-133 -> LUM-132 +3 days",
+     "R-QA: LUM-132 -> LUM-137 +3 days",
+     "chain total 28 days > deadline 27 days (misses by 1)"
+    ]
+   },
+   "certificate": {
+    "claimId": "tracker:LUM-137",
+    "case": "min",
+    "deadline": "2027-01-10",
+    "deadlineDay": 27,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-133",
+     "day": 14,
+     "runningDays": 14,
+     "date": "2026-12-28"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-133",
+      "days": 2,
+      "runningDays": 16
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-132",
+       "LUM-133"
+      ],
+      "days": 3,
+      "runningDays": 19
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-132",
+      "days": 4,
+      "runningDays": 23
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-137",
+       "LUM-132"
+      ],
+      "days": 3,
+      "runningDays": 26
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-137",
+      "days": 2,
+      "runningDays": 28
+     }
+    ],
+    "totalDays": 28,
+    "missesByDays": 1
+   },
+   "headline": "Cannot be true — misses by at least 1 day"
+  },
+  {
+   "id": "tracker:LUM-141",
+   "kind": "date_contradiction",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-141",
+    "title": "Payments licensing sandbox access",
+    "team": "Payments",
+    "committed_date": "2027-01-08",
+    "source": "tracker"
+   },
+   "misses_by_days": 2,
+   "earliest_possible": "2027-01-10",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2027-01-04",
+     "days": 21,
+     "date": "2027-01-04"
+    },
+    {
+     "step": 2,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "estimate",
+     "detail": "minimum work is 6 days",
+     "days": 6,
+     "date": "2027-01-10"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 21,
+    "rule_days": 0,
+    "estimate_days": 6
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 21,
+      "to": 19,
+      "effect": {
+       "new_earliest": "2027-01-08",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-141",
+      "text": "Unblock LUM-141 by 2027-01-02"
+     },
+     {
+      "from": 6,
+      "to": 4,
+      "effect": {
+       "new_earliest": "2027-01-08",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-141 to cut at least 2 days of work"
+     },
+     {
+      "from": 6,
+      "to": 4,
+      "effect": {
+       "new_earliest": "2027-01-08",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-141 at 4 days instead of 6 — only if you have evidence"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-10",
+      "text": "Plan for 2027-01-10 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-10",
+       "meets_commitment": false
+      }
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-08 = day 25 from today",
+     "LUM-141 blocked until 2027-01-04 (day 21)",
+     "chain total 27 days > deadline 25 days (misses by 2)"
+    ]
+   },
+   "certificate": {
+    "claimId": "tracker:LUM-141",
+    "case": "min",
+    "deadline": "2027-01-08",
+    "deadlineDay": 25,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-141",
+     "day": 21,
+     "runningDays": 21,
+     "date": "2027-01-04"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-141",
+      "days": 6,
+      "runningDays": 27
+     }
+    ],
+    "totalDays": 27,
+    "missesByDays": 2
+   },
+   "headline": "Cannot be true — misses by at least 2 days"
+  },
+  {
+   "id": "tracker:LUM-142",
+   "kind": "date_contradiction",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-142",
+    "title": "License-backed settlement service",
+    "team": "Payments",
+    "committed_date": "2027-01-15",
+    "source": "tracker"
+   },
+   "misses_by_days": 3,
+   "earliest_possible": "2027-01-18",
+   "chain": [
+    {
+     "step": 1,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "hard_fact",
+     "detail": "Blocked until 2027-01-04",
+     "days": 21,
+     "date": "2027-01-04"
+    },
+    {
+     "step": 2,
+     "item": "LUM-141",
+     "title": "Payments licensing sandbox access",
+     "fact_type": "estimate",
+     "detail": "minimum work is 6 days",
+     "days": 6,
+     "date": "2027-01-10"
+    },
+    {
+     "step": 3,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "rule",
+     "detail": "R-QA adds a 3-day handoff buffer after LUM-141",
+     "days": 3,
+     "date": "2027-01-13"
+    },
+    {
+     "step": 4,
+     "item": "LUM-142",
+     "title": "License-backed settlement service",
+     "fact_type": "estimate",
+     "detail": "After LUM-141, minimum work is 5 days",
+     "days": 5,
+     "date": "2027-01-18"
+    }
+   ],
+   "attribution": {
+    "hard_fact_days": 21,
+    "rule_days": 3,
+    "estimate_days": 11
+   },
+   "options": {
+    "decide_now": [
+     {
+      "from": 21,
+      "to": 18,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "kind": "unblock",
+      "item": "LUM-141",
+      "text": "Unblock LUM-141 by 2027-01-01"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-141 to cut at least 3 days of work"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "descope",
+      "text": "Reduce the scope of LUM-142 to cut at least 3 days of work"
+     },
+     {
+      "from": 6,
+      "to": 3,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "item": "LUM-141",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-141 at 3 days instead of 6 — only if you have evidence"
+     },
+     {
+      "from": 5,
+      "to": 2,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "item": "LUM-142",
+      "kind": "re_estimate",
+      "text": "Re-estimate LUM-142 at 2 days instead of 5 — only if you have evidence"
+     },
+     {
+      "from": 3,
+      "to": 0,
+      "effect": {
+       "new_earliest": "2027-01-15",
+       "meets_commitment": true
+      },
+      "kind": "rule",
+      "ruleId": "R-QA",
+      "text": "Waive R-QA"
+     }
+    ],
+    "replan": [
+     {
+      "kind": "move_date",
+      "date": "2027-01-18",
+      "text": "Plan for 2027-01-18 at the earliest",
+      "effect": {
+       "new_earliest": "2027-01-18",
+       "meets_commitment": false
+      }
+     },
+     {
+      "kind": "remove_dependency",
+      "item": "LUM-142",
+      "source": "LUM-141",
+      "effect": {
+       "new_earliest": "2026-12-19",
+       "meets_commitment": true
+      },
+      "text": "Split LUM-142 from LUM-141 (changes the plan) — new earliest: 2026-12-19"
+     }
+    ]
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "deadline 2027-01-15 = day 32 from today",
+     "LUM-141 blocked until 2027-01-04 (day 21)",
+     "R-QA: LUM-141 -> LUM-142 +3 days",
+     "chain total 35 days > deadline 32 days (misses by 3)"
+    ]
+   },
+   "certificate": {
+    "claimId": "tracker:LUM-142",
+    "case": "min",
+    "deadline": "2027-01-15",
+    "deadlineDay": 32,
+    "start": {
+     "kind": "blocked_until",
+     "item": "LUM-141",
+     "day": 21,
+     "runningDays": 21,
+     "date": "2027-01-04"
+    },
+    "steps": [
+     {
+      "kind": "duration",
+      "item": "LUM-141",
+      "days": 6,
+      "runningDays": 27
+     },
+     {
+      "kind": "rule",
+      "rule": "R-QA",
+      "edge": [
+       "LUM-142",
+       "LUM-141"
+      ],
+      "days": 3,
+      "runningDays": 30
+     },
+     {
+      "kind": "duration",
+      "item": "LUM-142",
+      "days": 5,
+      "runningDays": 35
+     }
+    ],
+    "totalDays": 35,
+    "missesByDays": 3
+   },
+   "headline": "Cannot be true — misses by at least 3 days"
+  },
+  {
+   "id": "tracker:LUM-150",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-150",
+    "title": "Release candidate + rollback drill",
+    "team": "Platform",
+    "committed_date": "2027-01-12",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-150's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-150 ends 2027-01-12 or earlier (day 6 <= 29)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-150",
+    "case": "min",
+    "deadline": "2027-01-12",
+    "deadlineDay": 29,
+    "schedule": [
+     {
+      "id": "LUM-151",
+      "start": 0,
+      "end": 0,
+      "days": 0
+     },
+     {
+      "id": "LUM-150",
+      "start": 3,
+      "end": 6,
+      "days": 3
+     }
+    ],
+    "claimEndDay": 6
+   }
+  },
+  {
+   "id": "tracker:LUM-160",
+   "kind": "no_contradiction_found",
+   "status": "checked",
+   "check_kind": "date_contradiction",
+   "subject": {
+    "item": "LUM-160",
+    "title": "Release build + store review prep",
+    "team": "Mobile",
+    "committed_date": "2027-01-15",
+    "source": "tracker"
+   },
+   "misses_by_days": null,
+   "earliest_possible": null,
+   "chain": [],
+   "attribution": {
+    "hard_fact_days": 0,
+    "rule_days": 0,
+    "estimate_days": 0
+   },
+   "options": {
+    "decide_now": [],
+    "replan": []
+   },
+   "unknowns": [],
+   "checker": {
+    "accepted": true,
+    "errors": [],
+    "checks": [
+     "witness covers exactly the 2 items in LUM-160's scope (the claim item and its transitive prerequisites)",
+     "all 2 durations, dependencies, blocks and rules hold inside the scope",
+     "every in-scope item uses its min estimate (done items end on day 0)",
+     "LUM-160 ends 2027-01-15 or earlier (day 7 <= 32)"
+    ]
+   },
+   "headline": "No contradiction found",
+   "witness": {
+    "claimId": "tracker:LUM-160",
+    "case": "min",
+    "deadline": "2027-01-15",
+    "deadlineDay": 32,
+    "schedule": [
+     {
+      "id": "LUM-161",
+      "start": 0,
+      "end": 0,
+      "days": 0
+     },
+     {
+      "id": "LUM-160",
+      "start": 3,
+      "end": 7,
+      "days": 4
+     }
+    ],
+    "claimEndDay": 7
+   }
+  }
+ ]
+}

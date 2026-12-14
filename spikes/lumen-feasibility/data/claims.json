@@ -1,0 +1,35 @@
+{
+  "today": "2026-12-14",
+  "source": "data/status-report.md",
+  "claims": [
+    {
+      "id": "C1-LAUNCH",
+      "kind": "finish_by",
+      "item": "LUM-130",
+      "by": "2027-01-20",
+      "text": "Launch (LUM-130) on track for Jan 20"
+    },
+    {
+      "id": "C2-PAYMENTS-GA",
+      "kind": "finish_by",
+      "item": "LUM-118",
+      "by": "2027-01-14",
+      "text": "Payments GA candidate cut (LUM-118) lands Jan 14"
+    },
+    {
+      "id": "C3-MOBILE-V3",
+      "kind": "finish_by",
+      "item": "LUM-120",
+      "by": "2027-02-20",
+      "text": "Mobile v3.0 feature-complete (LUM-120) by Feb 20"
+    },
+    {
+      "id": "C4-MOBILE-PAYMENTS",
+      "kind": "needed_by",
+      "consumer": "LUM-121",
+      "provider": "LUM-112",
+      "by": "2027-01-10",
+      "text": "Mobile integrates the Payments API (LUM-112) from Jan 10"
+    }
+  ]
+}

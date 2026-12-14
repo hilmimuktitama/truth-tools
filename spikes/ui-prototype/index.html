@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Truth Tools</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="brand-home" class="brand" type="button" aria-label="Truth Tools home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-name">Truth Tools</span>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary" role="tablist">
+        <button id="tab-home" class="nav-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-home">
+          Dates
+        </button>
+        <button id="tab-setup" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-setup">
+          Checks &amp; Rules
+        </button>
+      </nav>
+
+      <div class="topbar-utils">
+        <button id="btn-open-load" class="util-btn" type="button" aria-label="Load report JSON">
+          Load
+        </button>
+        <button id="btn-open-trust" class="util-btn util-icon" type="button" aria-label="Why can I trust this?" title="Trust &amp; audit">
+          ?
+        </button>
+        <button id="theme-toggle" class="util-btn util-icon" type="button" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle theme">
+          <span id="theme-icon" aria-hidden="true">&#9680;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- PLACE 1: HOME (Dates) -->
+    <section id="panel-home" class="view-panel" role="tabpanel" aria-labelledby="tab-home">
+      <div id="home-root"></div>
+    </section>
+
+    <!-- PLACE 2: SINGLE FINDING -->
+    <section id="panel-finding" class="view-panel" aria-label="Finding detail" hidden>
+      <div id="finding-root"></div>
+    </section>
+
+    <!-- PLACE 3: CHECKS & RULES -->
+    <section id="panel-setup" class="view-panel" role="tabpanel" aria-labelledby="tab-setup" hidden>
+      <div id="setup-root"></div>
+    </section>
+  </main>
+
+  <!-- Slide-over Drawer (Rule Card, Pipeline Node, Trust & Audit) -->
+  <div id="drawer-overlay" class="overlay" hidden>
+    <div class="overlay-backdrop" data-close-overlay="drawer"></div>
+    <aside id="drawer-panel" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+      <div class="drawer-head">
+        <h2 id="drawer-title" class="drawer-title"></h2>
+        <button type="button" class="icon-close" data-close-overlay="drawer" aria-label="Close panel">&times;</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Centered Modal (Add Check with AI, Load Report) -->
+  <div id="modal-overlay" class="overlay" hidden>
+    <div class="overlay-backdrop" data-close-overlay="modal"></div>
+    <div id="modal-panel" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="drawer-head">
+        <h2 id="modal-title" class="drawer-title"></h2>
+        <button type="button" class="icon-close" data-close-overlay="modal" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="modal-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <input id="report-file-input" type="file" accept=".json,application/json" class="sr-only">
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="view-model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

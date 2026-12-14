@@ -1,0 +1,22 @@
+{
+  "name": "lumen-feasibility",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independently checked contradictions in Project Lumen commitments.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "node bin/truth.js run",
+    "truth": "node bin/truth.js",
+    "test": "node --test test/*.test.js test/extensions/*.test.js",
+    "check:new": "node tools/check-new.js",
+    "check:validate": "node tools/check-validate.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "z3-solver": "4.16.0"
+  }
+}

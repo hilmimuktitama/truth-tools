@@ -1,0 +1,1362 @@
+{
+  "schema": "truth-report/v2",
+  "meta": {
+    "today": "2026-12-14",
+    "generated_at": "2026-12-14T09:15:00Z",
+    "calendar": {
+      "mode": "calendar",
+      "weekend": [
+        6,
+        0
+      ],
+      "holidays": [
+        "2026-12-25"
+      ]
+    },
+    "inputs": [
+      {
+        "path": "truth.config.json",
+        "sha256": "12f54c931643b89816ed749f5d3aaa04b88805144adb4e3638e0cf49c22a316d"
+      },
+      {
+        "path": "data/claims.json",
+        "sha256": "98fd92edab6673a2f80c93510e56b081c0797432dbb482e06817bdeb35a5a27d"
+      },
+      {
+        "path": "data/lumen-export.csv",
+        "sha256": "ebf4ce59c75d5ed163899faae0aff931be70ec3d833ec21f63231be6cc5fcda1"
+      }
+    ],
+    "checker": {
+      "name": "Lumen chain checker",
+      "version": "2.0",
+      "independent": true
+    },
+    "lean": {
+      "status": "planned",
+      "theorem": "An accepted refutation chain is a lower bound on every legal schedule."
+    },
+    "labels": {
+      "contradiction": "Cannot be true",
+      "no_contradiction_found": "No contradiction found",
+      "unknown": "Unknown",
+      "check_failed": "Could not be verified"
+    },
+    "checks": {
+      "date_contradiction": true,
+      "deadline_claim": true,
+      "cross_team": true
+    }
+  },
+  "summary": {
+    "contradictions": 3,
+    "unknown": 1,
+    "check_failed": 1,
+    "no_contradiction_found": 1,
+    "items_checked": 5,
+    "signals": 3
+  },
+  "findings": [
+    {
+      "id": "C1-LAUNCH",
+      "check_id": "deadline_claims",
+      "trust": "core_verified",
+      "kind": "deadline_claim",
+      "check_kind": "deadline_claim",
+      "status": "checked",
+      "headline": "Launch (LUM-130) cannot finish by Jan 20 — earliest possible is Jan 23 (3 days late)",
+      "subject": {
+        "item": "LUM-130",
+        "title": "Launch: Lumen general availability",
+        "team": "Platform",
+        "committed_date": "2027-01-20",
+        "source": "status_report"
+      },
+      "misses_by_days": 3,
+      "earliest_possible": "2027-01-23",
+      "chain": [
+        {
+          "step": 1,
+          "item": "LUM-141",
+          "title": "Payments licensing sandbox access",
+          "fact_type": "hard_fact",
+          "detail": "Blocked until Jan 4, 2027 (waiting on external licensing sandbox approval)",
+          "days": 21,
+          "date": "2027-01-04"
+        },
+        {
+          "step": 2,
+          "item": "LUM-141",
+          "title": "Payments licensing sandbox access",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 6 days (team's optimistic estimate)",
+          "days": 6,
+          "date": "2027-01-10"
+        },
+        {
+          "step": 3,
+          "item": "LUM-142",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-141",
+          "days": 3,
+          "date": "2027-01-13",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-141",
+            "to": "LUM-142"
+          }
+        },
+        {
+          "step": 4,
+          "item": "LUM-142",
+          "title": "License-backed settlement service",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 5 days (team's optimistic estimate)",
+          "days": 5,
+          "date": "2027-01-18"
+        },
+        {
+          "step": 5,
+          "item": "LUM-130",
+          "title": "5-day code freeze before launch",
+          "fact_type": "rule",
+          "detail": "R-FREEZE adds a 5-day code freeze after LUM-142",
+          "days": 5,
+          "date": "2027-01-23",
+          "rule_id": "R-FREEZE",
+          "edge": {
+            "from": "LUM-142",
+            "to": "LUM-130"
+          }
+        },
+        {
+          "step": 6,
+          "item": "LUM-130",
+          "title": "Launch: Lumen general availability",
+          "fact_type": "hard_fact",
+          "detail": "Launch milestone (0-day gate)",
+          "days": 0,
+          "date": "2027-01-23"
+        }
+      ],
+      "attribution": {
+        "hard_fact_days": 21,
+        "rule_days": 8,
+        "estimate_days": 11
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Shorten the pre-launch code freeze (R-FREEZE) from 5 days to 2 days",
+            "kind": "rule",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Waive the 3-day QA handoff buffer (R-QA) between LUM-141 and LUM-142",
+            "kind": "rule",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Unblock LUM-141 by Jan 1 instead of Jan 4",
+            "kind": "unblock",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Reduce the scope of LUM-141 to cut at least 3 days of work",
+            "kind": "descope",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          }
+        ],
+        "replan": [
+          {
+            "text": "Move launch target (LUM-130) to earliest date allowed by current numbers",
+            "date": "2027-01-23"
+          },
+          {
+            "text": "Remove LUM-130's dependency on LUM-142 if the work can proceed separately",
+            "kind": "remove_dependency",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          }
+        ]
+      },
+      "unknowns": [],
+      "checker": {
+        "accepted": true,
+        "errors": [],
+        "checks": [
+          "Re-parsed raw CSV rows from data/lumen-export.csv independently",
+          "Verified LUM-141 blocked-until date = 2027-01-04 (day 21 from today)",
+          "Verified dependency links LUM-141 -> LUM-142 -> LUM-130 exist in raw export",
+          "Verified optimistic durations: LUM-141 = 6d, LUM-142 = 5d, LUM-130 = 0d",
+          "Verified confirmed team rules: R-QA (+3d) and R-FREEZE (+5d)",
+          "Verified chain total = 40 days (2027-01-23) > committed 37 days (2027-01-20); misses by 3 days"
+        ]
+      }
+    },
+    {
+      "id": "tracker:LUM-130",
+      "check_id": "tracker_dates",
+      "trust": "core_verified",
+      "kind": "date_contradiction",
+      "check_kind": "date_contradiction",
+      "status": "checked",
+      "headline": "Launch (LUM-130) cannot finish by Jan 20 — earliest possible is Jan 23 (3 days late)",
+      "subject": {
+        "item": "LUM-130",
+        "title": "Launch: Lumen general availability",
+        "team": "Platform",
+        "committed_date": "2027-01-20",
+        "source": "tracker"
+      },
+      "misses_by_days": 3,
+      "earliest_possible": "2027-01-23",
+      "chain": [
+        {
+          "step": 1,
+          "item": "LUM-141",
+          "title": "Payments licensing sandbox access",
+          "fact_type": "hard_fact",
+          "detail": "Blocked until Jan 4, 2027 (waiting on external licensing sandbox approval)",
+          "days": 21,
+          "date": "2027-01-04"
+        },
+        {
+          "step": 2,
+          "item": "LUM-141",
+          "title": "Payments licensing sandbox access",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 6 days (team's optimistic estimate)",
+          "days": 6,
+          "date": "2027-01-10"
+        },
+        {
+          "step": 3,
+          "item": "LUM-142",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-141",
+          "days": 3,
+          "date": "2027-01-13",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-141",
+            "to": "LUM-142"
+          }
+        },
+        {
+          "step": 4,
+          "item": "LUM-142",
+          "title": "License-backed settlement service",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 5 days (team's optimistic estimate)",
+          "days": 5,
+          "date": "2027-01-18"
+        },
+        {
+          "step": 5,
+          "item": "LUM-130",
+          "title": "5-day code freeze before launch",
+          "fact_type": "rule",
+          "detail": "R-FREEZE adds a 5-day code freeze after LUM-142",
+          "days": 5,
+          "date": "2027-01-23",
+          "rule_id": "R-FREEZE",
+          "edge": {
+            "from": "LUM-142",
+            "to": "LUM-130"
+          }
+        },
+        {
+          "step": 6,
+          "item": "LUM-130",
+          "title": "Launch: Lumen general availability",
+          "fact_type": "hard_fact",
+          "detail": "Launch milestone (0-day gate)",
+          "days": 0,
+          "date": "2027-01-23"
+        }
+      ],
+      "attribution": {
+        "hard_fact_days": 21,
+        "rule_days": 8,
+        "estimate_days": 11
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Shorten the pre-launch code freeze (R-FREEZE) from 5 days to 2 days",
+            "kind": "rule",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Waive the 3-day QA handoff buffer (R-QA) between LUM-141 and LUM-142",
+            "kind": "rule",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Unblock LUM-141 by Jan 1 instead of Jan 4",
+            "kind": "unblock",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Reduce the scope of LUM-141 to cut at least 3 days of work",
+            "kind": "descope",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          }
+        ],
+        "replan": [
+          {
+            "text": "Move launch target (LUM-130) to earliest date allowed by current numbers",
+            "date": "2027-01-23"
+          },
+          {
+            "text": "Remove LUM-130's dependency on LUM-142 if the work can proceed separately",
+            "kind": "remove_dependency",
+            "effect": {
+              "new_earliest": "2027-01-20",
+              "meets_commitment": true
+            }
+          }
+        ]
+      },
+      "unknowns": [],
+      "checker": {
+        "accepted": true,
+        "errors": [],
+        "checks": [
+          "Re-parsed raw CSV rows from data/lumen-export.csv independently",
+          "Verified LUM-130 planned end = 2027-01-20 (day 37 from today)",
+          "Verified chain total = 40 days (2027-01-23) > committed 37 days (2027-01-20); misses by 3 days"
+        ]
+      }
+    },
+    {
+      "id": "C4-MOBILE-PAYMENTS",
+      "check_id": "cross_team",
+      "trust": "core_verified",
+      "kind": "cross_team",
+      "check_kind": "cross_team",
+      "status": "checked",
+      "headline": "Cross-team mismatch: Mobile needs Payments API (LUM-112) by Jan 10, earliest is Jan 13",
+      "subject": {
+        "item": "LUM-112",
+        "title": "Payments API implementation (needed by Mobile)",
+        "team": "Mobile <- Payments",
+        "committed_date": "2027-01-10",
+        "source": "status_report",
+        "consumer": "LUM-121",
+        "consumer_team": "Mobile"
+      },
+      "misses_by_days": 3,
+      "earliest_possible": "2027-01-13",
+      "chain": [
+        {
+          "step": 1,
+          "item": "LUM-111",
+          "title": "Payments API contract freeze",
+          "fact_type": "hard_fact",
+          "detail": "Blocked until Dec 31, 2026 (partner schema sign-off)",
+          "days": 17,
+          "date": "2026-12-31"
+        },
+        {
+          "step": 2,
+          "item": "LUM-111",
+          "title": "Payments API contract freeze",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 4 days (Payments optimistic estimate)",
+          "days": 4,
+          "date": "2027-01-04"
+        },
+        {
+          "step": 3,
+          "item": "LUM-112",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-111",
+          "days": 3,
+          "date": "2027-01-07",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-111",
+            "to": "LUM-112"
+          }
+        },
+        {
+          "step": 4,
+          "item": "LUM-112",
+          "title": "Payments API implementation",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 6 days (Payments optimistic estimate)",
+          "days": 6,
+          "date": "2027-01-13"
+        },
+        {
+          "step": 5,
+          "item": "LUM-113",
+          "title": "Payments API smoke check",
+          "fact_type": "unknown_as_zero",
+          "detail": "No duration entered — counted as 0 days so the real finish can only be later",
+          "days": 0,
+          "date": "2027-01-13"
+        }
+      ],
+      "attribution": {
+        "hard_fact_days": 17,
+        "rule_days": 3,
+        "estimate_days": 10
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Waive the 3-day QA handoff buffer (R-QA) between LUM-111 and LUM-112",
+            "kind": "rule",
+            "effect": {
+              "new_earliest": "2027-01-10",
+              "meets_commitment": true
+            }
+          },
+          {
+            "text": "Unblock LUM-111 by Dec 28 instead of Dec 31",
+            "kind": "unblock",
+            "effect": {
+              "new_earliest": "2027-01-10",
+              "meets_commitment": true
+            }
+          }
+        ],
+        "replan": [
+          {
+            "text": "Update Mobile's needed-by date for LUM-112 to earliest possible finish",
+            "date": "2027-01-13"
+          },
+          {
+            "text": "Align Mobile plan to Payments' own committed date for LUM-112",
+            "date": "2027-01-15"
+          },
+          {
+            "text": "Remove LUM-112's dependency on LUM-111 if Mobile can integrate against a frozen mock contract",
+            "kind": "remove_dependency",
+            "effect": {
+              "new_earliest": "2027-01-10",
+              "meets_commitment": true
+            }
+          }
+        ]
+      },
+      "unknowns": [],
+      "checker": {
+        "accepted": true,
+        "errors": [],
+        "checks": [
+          "Re-parsed both team exports independently",
+          "Verified Mobile consumer needed-by date = 2027-01-10 (day 27)",
+          "Verified LUM-111 blocked-until = 2026-12-31 (day 17)",
+          "Verified LUM-111 (4d) -> R-QA (+3d) -> LUM-112 (6d) -> LUM-113 (missing, counted as 0d)",
+          "Verified chain total = 30 days (2027-01-13) > needed-by 27 days (2027-01-10); misses by 3 days"
+        ]
+      }
+    },
+    {
+      "id": "F-LUM-118",
+      "check_id": "deadline_claims",
+      "trust": "core_verified",
+      "kind": "deadline_claim",
+      "status": "check_failed",
+      "headline": "Could not be verified — Payments GA candidate cut (LUM-118) by Jan 14",
+      "subject": {
+        "item": "LUM-118",
+        "title": "Payments GA candidate cut",
+        "team": "Payments",
+        "committed_date": "2027-01-14",
+        "source": "data/status-report.md (line 8)"
+      },
+      "misses_by_days": null,
+      "earliest_possible": null,
+      "chain": [],
+      "attribution": {
+        "hard_fact_days": 0,
+        "rule_days": 0,
+        "estimate_days": 0
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Remove or merge the duplicate row for LUM-115 in data/payments-export.csv (lines 14 and 29)",
+            "kind": "data_fix",
+            "effect": "Allows the independent checker to verify LUM-118 cleanly on the next run"
+          }
+        ],
+        "replan": [
+          {
+            "text": "Do not report LUM-118 as green or red in steering until the duplicate row is fixed",
+            "date": "2027-01-14"
+          }
+        ]
+      },
+      "unknowns": [],
+      "checker": {
+        "accepted": false,
+        "errors": [
+          "Duplicate item ID LUM-115 found in data/payments-export.csv (row 14 lists 4 days; row 29 lists 7 days).",
+          "Independent checker refused to accept any result touching LUM-115 because row order could hide a contradiction."
+        ],
+        "checks": [
+          "Raw CSV parsed independently",
+          "FAILED: Unique item ID check rejected duplicate LUM-115",
+          "Verdict withheld — shown as 'Could not be verified'"
+        ]
+      }
+    },
+    {
+      "id": "F-LUM-119",
+      "check_id": "deadline_claims",
+      "trust": "core_verified",
+      "kind": "unknown",
+      "status": "unknown",
+      "headline": "Needs more info — EU compliance audit sign-off (LUM-119) by Jan 18",
+      "subject": {
+        "item": "LUM-119",
+        "title": "EU compliance audit sign-off",
+        "team": "Platform",
+        "committed_date": "2027-01-18",
+        "source": "data/status-report.md (line 11)"
+      },
+      "misses_by_days": null,
+      "earliest_possible": null,
+      "chain": [],
+      "attribution": {
+        "hard_fact_days": 0,
+        "rule_days": 0,
+        "estimate_days": 0
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Ask Legal owner for an earliest unblock date on LUM-119 and export their prerequisite tasks",
+            "kind": "gather_fact",
+            "effect": "Unlocks a verified check for Jan 18"
+          }
+        ],
+        "replan": [
+          {
+            "text": "Label LUM-119 (Jan 18) as 'Unverified — waiting on Legal dates' in the status update",
+            "date": "2027-01-18"
+          }
+        ]
+      },
+      "unknowns": [
+        {
+          "item": "LUM-119",
+          "field": "blocked_until",
+          "why_needed": "Item status says 'Waiting on Legal review', but no unblock date is filled in."
+        },
+        {
+          "item": "LUM-119",
+          "field": "dependencies",
+          "why_needed": "Legal team's tracker export was not included, so upstream prerequisites cannot be checked."
+        }
+      ],
+      "checker": {
+        "accepted": true,
+        "errors": [],
+        "checks": [
+          "Confirmed LUM-119 has a target date (2027-01-18)",
+          "Found 2 missing required facts on its dependency chain",
+          "Reported as 'Needs more info' — missing facts are never treated as a pass"
+        ]
+      }
+    },
+    {
+      "id": "F-LUM-120",
+      "check_id": "tracker_dates",
+      "trust": "core_verified",
+      "kind": "no_contradiction_found",
+      "status": "checked",
+      "headline": "No contradiction found — Mobile v3.0 feature complete (LUM-120) by Feb 20",
+      "subject": {
+        "item": "LUM-120",
+        "title": "Mobile v3.0 feature complete",
+        "team": "Mobile",
+        "committed_date": "2027-02-20",
+        "source": "data/lumen-export.csv"
+      },
+      "misses_by_days": 0,
+      "earliest_possible": "2027-01-26",
+      "chain": [
+        {
+          "step": 1,
+          "item": "LUM-111",
+          "title": "Payments API contract freeze",
+          "fact_type": "hard_fact",
+          "detail": "Blocked until Dec 31, 2026",
+          "days": 17,
+          "date": "2026-12-31"
+        },
+        {
+          "step": 2,
+          "item": "LUM-111",
+          "title": "Payments API contract freeze",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 4 days",
+          "days": 4,
+          "date": "2027-01-04"
+        },
+        {
+          "step": 3,
+          "item": "LUM-112",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-111",
+          "days": 3,
+          "date": "2027-01-07",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-111",
+            "to": "LUM-112"
+          }
+        },
+        {
+          "step": 4,
+          "item": "LUM-112",
+          "title": "Payments API implementation",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 6 days",
+          "days": 6,
+          "date": "2027-01-13"
+        },
+        {
+          "step": 5,
+          "item": "LUM-121",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-112",
+          "days": 3,
+          "date": "2027-01-16",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-112",
+            "to": "LUM-121"
+          }
+        },
+        {
+          "step": 6,
+          "item": "LUM-121",
+          "title": "Mobile checkout integration",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 5 days",
+          "days": 5,
+          "date": "2027-01-21"
+        },
+        {
+          "step": 7,
+          "item": "LUM-122",
+          "title": "3-day handoff buffer",
+          "fact_type": "rule",
+          "detail": "R-QA adds a 3-day handoff buffer after LUM-121",
+          "days": 3,
+          "date": "2027-01-24",
+          "rule_id": "R-QA",
+          "edge": {
+            "from": "LUM-121",
+            "to": "LUM-122"
+          }
+        },
+        {
+          "step": 8,
+          "item": "LUM-122",
+          "title": "Mobile checkout QA pass",
+          "fact_type": "estimate",
+          "detail": "Minimum work duration: 2 days",
+          "days": 2,
+          "date": "2027-01-26"
+        }
+      ],
+      "attribution": {
+        "hard_fact_days": 17,
+        "rule_days": 9,
+        "estimate_days": 17
+      },
+      "options": {
+        "decide_now": [
+          {
+            "text": "Keep watching LUM-111's Dec 31 unblock date — any slip ripples straight into Mobile",
+            "kind": "monitor",
+            "effect": "Currently 25 days of headroom before Feb 20 (15 days even at worst-case estimates)"
+          }
+        ],
+        "replan": [
+          {
+            "text": "No date change required right now — remember 'No contradiction found' is not a guarantee",
+            "date": "2027-02-20"
+          }
+        ]
+      },
+      "unknowns": [],
+      "checker": {
+        "accepted": true,
+        "errors": [],
+        "checks": [
+          "Re-parsed raw CSV rows independently",
+          "Checked all 5 items in LUM-120's dependency chain and all confirmed rules",
+          "Earliest finish = 2027-01-26 (day 43) <= committed 2027-02-20 (day 68)",
+          "No contradiction found under current numbers (people capacity and unrecorded work are not modelled)"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "R-FREEZE",
+      "template": "freeze_before",
+      "params": {
+        "days": 5,
+        "milestone_ids": [
+          "LUM-130"
+        ]
+      },
+      "plain_english": "A 5-day code freeze applies after each direct prerequisite of LUM-130.",
+      "affected_edges": [
+        [
+          "LUM-142",
+          "LUM-130"
+        ],
+        [
+          "LUM-150",
+          "LUM-130"
+        ],
+        [
+          "LUM-160",
+          "LUM-130"
+        ]
+      ]
+    },
+    {
+      "id": "R-QA",
+      "template": "handoff_buffer",
+      "params": {
+        "days": 3,
+        "applies_to": "into_non_milestones"
+      },
+      "plain_english": "A 3-day handoff buffer applies before a non-milestone can start after any prerequisite finishes.",
+      "affected_edges": [
+        [
+          "LUM-111",
+          "LUM-112"
+        ],
+        [
+          "LUM-111",
+          "LUM-114"
+        ],
+        [
+          "LUM-112",
+          "LUM-115"
+        ],
+        [
+          "LUM-112",
+          "LUM-121"
+        ],
+        [
+          "LUM-121",
+          "LUM-122"
+        ],
+        [
+          "LUM-133",
+          "LUM-132"
+        ],
+        [
+          "LUM-135",
+          "LUM-134"
+        ],
+        [
+          "LUM-132",
+          "LUM-136"
+        ],
+        [
+          "LUM-132",
+          "LUM-137"
+        ],
+        [
+          "LUM-141",
+          "LUM-142"
+        ],
+        [
+          "LUM-151",
+          "LUM-150"
+        ],
+        [
+          "LUM-161",
+          "LUM-160"
+        ]
+      ]
+    }
+  ],
+  "coverage": {
+    "items": 31,
+    "with_dates": 22,
+    "with_durations": 31,
+    "with_dependencies": 15
+  },
+  "signals": [
+    {
+      "id": "signal:done_with_open_blocker:LUM-135",
+      "check_id": "done_with_open_blocker",
+      "severity": "warn",
+      "subject": {
+        "item": "LUM-135"
+      },
+      "headline": "LUM-135 is done but still marked blocked until 2027-01-04",
+      "evidence": [
+        {
+          "source": "data/lumen-export.csv",
+          "locator": "row LUM-135",
+          "field": "status",
+          "value": "done"
+        },
+        {
+          "source": "data/lumen-export.csv",
+          "locator": "row LUM-135",
+          "field": "blocked_until_earliest",
+          "value": "2027-01-04"
+        }
+      ],
+      "trust": "signal"
+    },
+    {
+      "id": "signal:done_with_open_blocker:LUM-151",
+      "check_id": "done_with_open_blocker",
+      "severity": "warn",
+      "subject": {
+        "item": "LUM-151"
+      },
+      "headline": "LUM-151 is done but still marked blocked until 2026-12-28",
+      "evidence": [
+        {
+          "source": "data/lumen-export.csv",
+          "locator": "row LUM-151",
+          "field": "status",
+          "value": "done"
+        },
+        {
+          "source": "data/lumen-export.csv",
+          "locator": "row LUM-151",
+          "field": "blocked_until_earliest",
+          "value": "2026-12-28"
+        }
+      ],
+      "trust": "signal"
+    },
+    {
+      "id": "signal:stale_export:export",
+      "check_id": "stale_export",
+      "severity": "warn",
+      "subject": {
+        "file": "data/lumen-export.csv"
+      },
+      "headline": "The tracker export is 9 days old (limit 7)",
+      "evidence": [
+        {
+          "source": "data/lumen-export.csv",
+          "locator": "file modified time",
+          "field": "modified_at",
+          "value": "2026-12-05T08:30:00Z"
+        }
+      ],
+      "trust": "signal"
+    }
+  ],
+  "pipeline": {
+    "nodes": [
+      {
+        "id": "source.tracker_csv",
+        "type": "source",
+        "title": "Tracker export",
+        "plain_english": "31 items read from data/lumen-export.csv",
+        "defined_in": "src/data.js",
+        "status": "ok",
+        "stats": {
+          "items": 31
+        }
+      },
+      {
+        "id": "source.status_report",
+        "type": "source",
+        "title": "Status report claims",
+        "plain_english": "5 claims transcribed from the status report, read from data/claims.json",
+        "defined_in": "src/data.js",
+        "status": "ok",
+        "stats": {
+          "claims": 5
+        }
+      },
+      {
+        "id": "rule.R-FREEZE",
+        "type": "rule",
+        "title": "R-FREEZE · Code freeze",
+        "plain_english": "A 5-day code freeze applies after each direct prerequisite of LUM-130.",
+        "config": {
+          "key": "rules[R-FREEZE]",
+          "params": {
+            "days": 5,
+            "milestone_ids": [
+              "LUM-130"
+            ]
+          }
+        },
+        "status": "ok",
+        "stats": {
+          "affected_edges": 3,
+          "findings_using": 2
+        }
+      },
+      {
+        "id": "rule.R-QA",
+        "type": "rule",
+        "title": "R-QA · Handoff buffer",
+        "plain_english": "A 3-day handoff buffer applies before a non-milestone can start after any prerequisite finishes.",
+        "config": {
+          "key": "rules[R-QA]",
+          "params": {
+            "days": 3,
+            "applies_to": "into_non_milestones"
+          }
+        },
+        "status": "ok",
+        "stats": {
+          "affected_edges": 12,
+          "findings_using": 4
+        }
+      },
+      {
+        "id": "check.tracker_dates",
+        "type": "check",
+        "title": "Tracker due dates",
+        "question": "Can each tracker due date still be met?",
+        "how_it_decides": "Builds the shortest chain of blocked dates, minimum work and team rules that leads to each item with a due date. If the chain ends after the due date, the date is reported as a contradiction.",
+        "reads": [
+          "tracker export (CSV)",
+          "team rules"
+        ],
+        "emits": "lower_bound_chain",
+        "trust": "core_verified",
+        "added_by": "core",
+        "config": {
+          "key": "checks.date_contradiction",
+          "enabled": true,
+          "params": null,
+          "params_schema": null
+        },
+        "defined_in": "src/checks/tracker-dates.js",
+        "tests": [
+          "test/verdicts.test.js"
+        ],
+        "status": "ok",
+        "error": null,
+        "stats": {
+          "findings": 2,
+          "contradictions": 1,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 0
+        }
+      },
+      {
+        "id": "check.deadline_claims",
+        "type": "check",
+        "title": "Status report deadline claims",
+        "question": "Can each date promised in the status report still be met?",
+        "how_it_decides": "Builds the shortest chain of blocked dates, minimum work and team rules that leads to the promised item. If the chain ends after the promised date, the date is reported as a contradiction.",
+        "reads": [
+          "status report claims",
+          "tracker export (CSV)",
+          "team rules"
+        ],
+        "emits": "lower_bound_chain",
+        "trust": "core_verified",
+        "added_by": "core",
+        "config": {
+          "key": "checks.deadline_claim",
+          "enabled": true,
+          "params": null,
+          "params_schema": null
+        },
+        "defined_in": "src/checks/deadline-claims.js",
+        "tests": [
+          "test/verdicts.test.js"
+        ],
+        "status": "ok",
+        "error": null,
+        "stats": {
+          "findings": 3,
+          "contradictions": 1,
+          "below_threshold": 0,
+          "check_failed": 1,
+          "signals": 0
+        }
+      },
+      {
+        "id": "check.cross_team",
+        "type": "check",
+        "title": "Cross-team delivery claims",
+        "question": "Can the providing team still deliver by the date another team needs it?",
+        "how_it_decides": "Builds the shortest chain of blocked dates, minimum work and team rules that leads to the provider item. If the chain ends after the needed-by date, the delivery is reported as a contradiction.",
+        "reads": [
+          "status report claims",
+          "tracker export (CSV)",
+          "team rules"
+        ],
+        "emits": "lower_bound_chain",
+        "trust": "core_verified",
+        "added_by": "core",
+        "config": {
+          "key": "checks.cross_team",
+          "enabled": true,
+          "params": null,
+          "params_schema": null
+        },
+        "defined_in": "src/checks/cross-team.js",
+        "tests": [
+          "test/verdicts.test.js"
+        ],
+        "status": "ok",
+        "error": null,
+        "stats": {
+          "findings": 1,
+          "contradictions": 1,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 0
+        }
+      },
+      {
+        "id": "check.done_with_open_blocker",
+        "type": "check",
+        "title": "Done item still blocked",
+        "question": "Is any finished item still marked as blocked until a future date?",
+        "how_it_decides": "Lists items whose status is done but whose blocked-until date is after today. The tracker data is probably stale. This is a signal only: it proves nothing about any commitment.",
+        "reads": [
+          "tracker export (CSV)"
+        ],
+        "emits": "signal",
+        "trust": "signal",
+        "added_by": "extension",
+        "config": {
+          "key": "checks.extensions.done_with_open_blocker",
+          "enabled": true,
+          "params": {},
+          "params_schema": null
+        },
+        "defined_in": "src/checks/extensions/done_with_open_blocker.js",
+        "tests": [
+          "test/extensions/done_with_open_blocker.test.js"
+        ],
+        "status": "ok",
+        "error": null,
+        "stats": {
+          "findings": 0,
+          "contradictions": 0,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 2
+        }
+      },
+      {
+        "id": "check.stale_export",
+        "type": "check",
+        "title": "Stale tracker export",
+        "question": "Is the tracker export older than the allowed number of days?",
+        "how_it_decides": "Compares the export file modification date with today. Old data can hide changes, so this is a signal only: it proves nothing about any commitment.",
+        "reads": [
+          "tracker export (CSV)"
+        ],
+        "emits": "signal",
+        "trust": "signal",
+        "added_by": "extension",
+        "config": {
+          "key": "checks.extensions.stale_export",
+          "enabled": true,
+          "params": {
+            "max_age_days": 7
+          },
+          "params_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_age_days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3650,
+                "default": 7
+              }
+            }
+          }
+        },
+        "defined_in": "src/checks/extensions/stale_export.js",
+        "tests": [
+          "test/extensions/stale_export.test.js"
+        ],
+        "status": "ok",
+        "error": null,
+        "stats": {
+          "findings": 0,
+          "contradictions": 0,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 1
+        }
+      },
+      {
+        "id": "check.large_estimate_gap",
+        "type": "check",
+        "title": "Large estimate gap",
+        "question": "Is any estimate far above the team's usual size?",
+        "how_it_decides": "Compares each item's estimate with the median estimate. Items far above the median get a signal.",
+        "reads": [
+          "tracker export (CSV)"
+        ],
+        "emits": "signal",
+        "trust": "signal",
+        "added_by": "extension",
+        "config": {
+          "key": "checks.extensions.large_estimate_gap",
+          "enabled": false,
+          "params": {
+            "ratio": 2.5,
+            "mode": "warn",
+            "include_done": false,
+            "note": ""
+          },
+          "params_schema": {
+            "type": "object",
+            "properties": {
+              "ratio": {
+                "type": "number",
+                "title": "Ratio to the median",
+                "description": "Raise a signal when an estimate is this many times the median.",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 2.5
+              },
+              "mode": {
+                "type": "string",
+                "title": "Severity",
+                "description": "How loudly the signal is shown.",
+                "enum": [
+                  "info",
+                  "warn"
+                ],
+                "default": "warn"
+              },
+              "include_done": {
+                "type": "boolean",
+                "title": "Include finished items",
+                "default": false
+              },
+              "note": {
+                "type": "string",
+                "title": "Note shown with the signal",
+                "maxLength": 80
+              }
+            }
+          }
+        },
+        "defined_in": "src/checks/extensions/large_estimate_gap.js",
+        "tests": [
+          "test/extensions/large_estimate_gap.test.js"
+        ],
+        "status": "disabled",
+        "error": null,
+        "stats": {
+          "findings": 0,
+          "contradictions": 0,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 0
+        }
+      },
+      {
+        "id": "check.owner_overload",
+        "type": "check",
+        "title": "Owner overload",
+        "question": "Is one person named on too many parallel items?",
+        "how_it_decides": "Counts the open items each named owner works on at the same time. If it goes over the limit, it gives a signal.",
+        "reads": [
+          "tracker export (CSV)"
+        ],
+        "emits": "signal",
+        "trust": "signal",
+        "added_by": "extension",
+        "config": {
+          "key": "checks.extensions.owner_overload",
+          "enabled": true,
+          "params": {
+            "max_parallel": 2,
+            "owners": [
+              "pat",
+              "sam"
+            ]
+          },
+          "params_schema": {
+            "type": "object",
+            "properties": {
+              "max_parallel": {
+                "type": "integer",
+                "title": "Most items at once",
+                "minimum": 1,
+                "maximum": 20,
+                "default": 2
+              },
+              "owners": {
+                "type": "array",
+                "title": "Owners to watch",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "defined_in": "src/checks/extensions/owner_overload.js",
+        "tests": [
+          "test/extensions/owner_overload.test.js"
+        ],
+        "status": "failed",
+        "error": "TypeError: Cannot read properties of undefined (reading 'owner') at run (src/checks/extensions/owner_overload.js:21:30)",
+        "stats": {
+          "findings": 0,
+          "contradictions": 0,
+          "below_threshold": 0,
+          "check_failed": 0,
+          "signals": 0
+        }
+      },
+      {
+        "id": "cert.lower_bound_chain",
+        "type": "certificate_kind",
+        "title": "Lower-bound chain",
+        "plain_english": "A chain of facts, rules and minimum work that ends after the committed date.",
+        "verified_by": "verifier.independent_checker",
+        "lean": "planned",
+        "core": true
+      },
+      {
+        "id": "verifier.independent_checker",
+        "type": "verifier",
+        "title": "Independent checker",
+        "plain_english": "Re-reads the raw files with its own parser and re-checks every step.",
+        "defined_in": "src/checker.js",
+        "status": "ok",
+        "stats": {
+          "accepted": 5,
+          "rejected": 1
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "source.tracker_csv",
+        "to": "check.tracker_dates"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.deadline_claims"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.cross_team"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.done_with_open_blocker"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.stale_export"
+      },
+      {
+        "from": "source.status_report",
+        "to": "check.deadline_claims"
+      },
+      {
+        "from": "source.status_report",
+        "to": "check.cross_team"
+      },
+      {
+        "from": "rule.R-FREEZE",
+        "to": "check.tracker_dates"
+      },
+      {
+        "from": "rule.R-FREEZE",
+        "to": "check.deadline_claims"
+      },
+      {
+        "from": "rule.R-FREEZE",
+        "to": "check.cross_team"
+      },
+      {
+        "from": "rule.R-QA",
+        "to": "check.tracker_dates"
+      },
+      {
+        "from": "rule.R-QA",
+        "to": "check.deadline_claims"
+      },
+      {
+        "from": "rule.R-QA",
+        "to": "check.cross_team"
+      },
+      {
+        "from": "check.tracker_dates",
+        "to": "cert.lower_bound_chain"
+      },
+      {
+        "from": "check.deadline_claims",
+        "to": "cert.lower_bound_chain"
+      },
+      {
+        "from": "check.cross_team",
+        "to": "cert.lower_bound_chain"
+      },
+      {
+        "from": "cert.lower_bound_chain",
+        "to": "verifier.independent_checker"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.large_estimate_gap"
+      },
+      {
+        "from": "source.tracker_csv",
+        "to": "check.owner_overload"
+      }
+    ]
+  }
+}

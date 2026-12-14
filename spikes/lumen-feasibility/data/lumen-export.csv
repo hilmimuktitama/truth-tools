@@ -1,0 +1,32 @@
+id,title,team,owner,status,est_min_days,est_max_days,depends_on,blocked_until_earliest,planned_end,type
+LUM-101,Ledger schema v2 migrations,Platform,R. Okafor,done,5,8,,,,task
+LUM-102,Observability baseline dashboards,Platform,M. Chen,done,4,6,,,,task
+LUM-111,Payments API contract freeze,Payments,J. Park,blocked,4,6,,2026-12-31,2027-01-02,task
+LUM-112,Payments API implementation,Payments,A. Silva,not started,6,9,LUM-111,,2027-01-15,task
+LUM-113,Reconciliation backfill,Payments,J. Park,in progress,5,7,,,2027-01-08,task
+LUM-114,Refund flow migration,Payments,A. Silva,not started,4,6,LUM-111,,2027-01-20,task
+LUM-115,Payout scheduler hardening,Payments,T. Weiss,in progress,5,8,LUM-112,,2027-01-22,task
+LUM-116,PCI evidence refresh,Payments,T. Weiss,done,3,4,,,,task
+LUM-118,Payments GA candidate cut,Payments,Program,not started,0,0,LUM-112;LUM-113,,2027-01-14,milestone
+LUM-120,Mobile v3.0 feature complete,Mobile,Program,not started,0,0,LUM-121;LUM-122;LUM-123,,2027-02-20,milestone
+LUM-121,Mobile checkout integration,Mobile,S. Ahmed,not started,5,8,LUM-112,,2027-01-24,task
+LUM-122,Mobile checkout QA pass,Mobile,S. Ahmed,not started,2,4,LUM-121,,2027-02-05,task
+LUM-123,Mobile offline mode polish,Mobile,K. Ito,not started,6,9,,,2027-02-10,task
+LUM-124,Mobile accessibility fixes,Mobile,K. Ito,in progress,3,5,,,2027-01-29,task
+LUM-127,Crash-free SLO dashboard,Mobile,K. Ito,done,2,4,,,,task
+LUM-128,Localization: ES + PT,Mobile,S. Ahmed,in progress,4,6,,,2027-01-22,task
+LUM-130,Launch: Lumen general availability,Platform,Program,not started,0,0,LUM-142;LUM-150;LUM-160,,2027-01-20,milestone
+LUM-131,Launch on-call runbooks,Platform,R. Okafor,not started,3,4,,,2027-01-08,task
+LUM-132,Load test at 2x forecast,Platform,M. Chen,in progress,4,6,LUM-133,,2027-01-06,task
+LUM-133,Production capacity reservation,Platform,L. Novak,blocked,2,3,,2026-12-28,2026-12-31,task
+LUM-134,Audit log retention configuration,Platform,L. Novak,not started,2,3,LUM-135,,2027-01-05,task
+LUM-135,Security review signoff,Platform,L. Novak,done,3,5,,,,task
+LUM-136,Feature flag cleanup,Platform,M. Chen,not started,1,2,LUM-132,,,task
+LUM-137,Disaster recovery rehearsal,Platform,R. Okafor,not started,2,4,LUM-132,,2027-01-10,task
+LUM-138,Launch cost model,Platform,L. Novak,done,2,3,,,,task
+LUM-141,Payments licensing sandbox access,Payments,J. Park,blocked,6,8,,2027-01-04,2027-01-08,task
+LUM-142,License-backed settlement service,Payments,A. Silva,not started,5,7,LUM-141,,2027-01-15,task
+LUM-150,Release candidate + rollback drill,Platform,R. Okafor,in progress,3,5,LUM-151,,2027-01-12,task
+LUM-151,Data retention policy signoff,Platform,L. Novak,done,2,3,,,,task
+LUM-160,Release build + store review prep,Mobile,K. Ito,not started,4,6,LUM-161,,2027-01-15,task
+LUM-161,Crash-free baseline signoff,Mobile,K. Ito,done,3,4,,,,task
