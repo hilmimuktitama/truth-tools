@@ -1140,7 +1140,7 @@
       {
         "id": "cert.lower_bound_chain",
         "type": "certificate_kind",
-        "title": "Lower-bound chain",
+        "title": "Earliest-date math",
         "plain_english": "A chain of facts, rules and minimum work that ends after the committed date.",
         "verified_by": "verifier.independent_checker",
         "lean": "planned",
@@ -2210,7 +2210,7 @@
 
           html.push(
             '<button type="button" class="pipe-node' + nodeCss + '" data-open-node="' + esc(n.id) + '">' +
-              '<span class="pipe-node-title">' + esc(VM.displayTitle(n.title) || n.id) + "</span>" +
+              '<span class="pipe-node-title">' + esc(n.title || n.id) + "</span>" +
               '<span class="pipe-node-meta">' +
                 (statTxt ? "<span>" + esc(statTxt) + "</span>" : "") +
                 badge +
@@ -2444,7 +2444,7 @@
       const produced = VM.findingsForNode(node, getPrepared(), VM.getSignals(state.report));
       const groups = VM.groupProducedFindings(produced.findings);
 
-      titleEl.textContent = VM.displayTitle(node.title) || node.id;
+      titleEl.textContent = node.title || node.id;
       const parts = [];
       if (node.status === "failed") {
         parts.push('<div class="alert-strip" role="alert"><span>✕ ' + esc(node.error || "Check failed") + "</span></div>");

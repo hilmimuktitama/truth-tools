@@ -3,7 +3,7 @@
 export const certificateKinds = {
   lower_bound_chain: {
     id: 'lower_bound_chain',
-    title: 'Lower-bound chain',
+    title: 'Earliest-date math',
     plain_english: 'A chain of facts, rules and minimum work that ends after the committed date.',
     verified_by: 'verifier.independent_checker',
     lean: 'planned',

@@ -320,8 +320,6 @@ test("plain copy: how-checked pill, how-to-read, read-only line, add-check butto
   assert.equal(c.addCheckButton, "Ask agent: add check");
   assert.equal(c.notProvenNote, "not the same as on track");
   assert.equal(c.customChecksNote, "Custom checks show warnings, not proofs.");
-  assert.equal(vm.displayTitle("Lower-bound chain"), "Earliest-date math");
-  assert.equal(vm.displayTitle("Other"), "Other");
   // Lean status still comes from meta.lean.status only.
   assert.equal(vm.leanShortLabel("planned"), "Lean: planned");
   assert.equal(vm.shortTrustBadge("signal").label, "Warning");

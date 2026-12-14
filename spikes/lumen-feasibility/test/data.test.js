@@ -39,13 +39,16 @@ test('every claim text appears in the raw status report', () => {
   }
 });
 
-test('every blocked item carries an unblock date and no unblocked item does', () => {
+test('every blocked item carries an unblock date and only done items may carry a stale one', () => {
   for (const item of dataset.items) {
     if (item.status === 'blocked') {
       assert.ok(item.blockedUntil, `${item.id} is blocked without blocked_until_earliest`);
       assert.equal(Number.isInteger(item.blockedDay), true);
-    } else {
+    } else if (item.status !== 'done') {
       assert.equal(item.blockedUntil, null, `${item.id} is not blocked but has an unblock date`);
+    } else {
+      // A done item may still hold a stale block date; the extension reports it as a signal.
+      assert.equal(item.blockedUntil === null || Number.isInteger(item.blockedDay), true, `${item.id} has an unusable unblock date`);
     }
   }
 });

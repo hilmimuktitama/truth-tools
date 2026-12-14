@@ -23,7 +23,7 @@ LUM-134,Audit log retention configuration,Platform,L. Novak,not started,2,3,LUM-
 LUM-135,Security review signoff,Platform,L. Novak,done,3,5,,,,task
 LUM-136,Feature flag cleanup,Platform,M. Chen,not started,1,2,LUM-132,,,task
 LUM-137,Disaster recovery rehearsal,Platform,R. Okafor,not started,2,4,LUM-132,,2027-01-10,task
-LUM-138,Launch cost model,Platform,L. Novak,done,2,3,,,,task
+LUM-138,Launch cost model,Platform,L. Novak,done,2,3,,2027-01-04,,task
 LUM-141,Payments licensing sandbox access,Payments,J. Park,blocked,6,8,,2027-01-04,2027-01-08,task
 LUM-142,License-backed settlement service,Payments,A. Silva,not started,5,7,LUM-141,,2027-01-15,task
 LUM-150,Release candidate + rollback drill,Platform,R. Okafor,in progress,3,5,LUM-151,,2027-01-12,task

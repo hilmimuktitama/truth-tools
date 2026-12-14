@@ -111,13 +111,16 @@ sandbox). `manifest.reads` may only list `tracker export (CSV)`, `status report 
 - Defended against: a buggy or over-eager agent writing a wrong or dishonest check, and extension code that interferes
   with the checker, the report or other checks.
 - Isolation: each extension runs in its own Node process under the permission model (`--permission`, Node 24+; falls back
-  to `--experimental-permission`): no file writes, child processes, workers or addons; reads only `src/`, `node_modules/`,
-  `package.json`, the config schema and its own file; empty environment, 128 MB heap, 10 s timeout, output size limit.
-  A crash or timeout fails only that check's node.
+  to `--experimental-permission`): no file writes, child processes, workers or addons; no network (where the runtime has
+  the `net` scope, `net`, `tls`, `http(s)`, `http2`, `dgram` and `dns` calls fail with `ERR_ACCESS_DENIED`; `--allow-net`
+  is never passed; older runtimes get the best-effort lint below); reads only `src/`, `node_modules/`, `package.json`,
+  the config schema and its own file; empty environment, 128 MB heap, 10 s timeout, output size limit. A crash or timeout
+  fails only that check's node.
 - Verification: the parent re-checks every proof with the independent checker, then rebuilds every displayed field from the
   accepted proof. Only `id` and the proof come from the finder. A second finding for the same claim becomes `check_failed`.
   Findings whose id matches no claim get a synthetic name and never count as items.
 - Text: extension text is cleaned when read and escaped again in `report.md`. Limits: title 80, question 200,
   how_it_decides 500, headline 200, error 300, evidence fields 120. Each check returns at most 1,000 findings and 1,000 signals.
-- Not defended: the permission model is young and network access is not restricted. The import lint is not a sandbox.
+- Not defended: the permission model is young. On a runtime without a `net` permission scope, network denial is a
+  best-effort lint (rejected module imports and blocked global clients), not an OS sandbox. The import lint is not a sandbox.
   An extension is still code you run: review it like any dependency.

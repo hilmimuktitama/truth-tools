@@ -62,7 +62,7 @@ test('G1: 130,000 findings or 150,000 signals fail that node only and do not cra
   assert.match(node(report, 'check.many_findings').error, /limit is 1000/);
   assert.equal(node(report, 'check.many_signals').status, 'failed');
   assert.match(node(report, 'check.many_signals').error, /limit is 1000/);
-  assert.deepEqual(report.signals, []);
+  assert.deepEqual(report.signals.filter(s => s.check_id === 'many_signals'), []);
   ok(report);
 });
 
@@ -161,7 +161,8 @@ test('G4: extension text cannot forge headings, HTML or links in report.md', () 
   assert.equal(headings.some(h => /Forged|Another/.test(h)), false, headings.join('|'));
   assert.equal(/<script|<img|(?<!\\)\]\(/.test(text), false);
   assert.match(text, /## Signals \(not proofs\)/);
-  assert.ok(report.signals[0].headline.length <= 200 && !/[\n\r]/.test(report.signals[0].headline));
+  const forged = report.signals.find(s => s.check_id === 'forger_text');
+  assert.ok(forged.headline.length <= 200 && !/[\n\r]/.test(forged.headline));
   assert.ok(node(report, 'check.forger_error').error.length <= 300);
   assert.equal(/[\n\r]/.test(node(report, 'check.forger_error').error), false);
 });

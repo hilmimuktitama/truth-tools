@@ -2,6 +2,37 @@
 // on stdin and writes one JSON result to file descriptor 3.
 import { readFileSync, writeSync } from 'node:fs';
 
+const NET_MODULES = /^node:(net|tls|http|https|http2|dgram|dns|dns\/promises)$/;
+const denied = () => Object.assign(new Error('network access is denied in the extension process'), { code: 'ERR_ACCESS_DENIED' });
+let registerHooks = null;
+try { ({ registerHooks } = await import('node:module')); } catch { registerHooks = null; }
+
+// The permission model denies the `net` scope (which covers tls, http(s), http2,
+// dgram and dns) unless --allow-net is given, and sandbox.js never gives it.
+// Older runtimes have no `net` scope, so they get this best-effort lint instead:
+// it rejects imports of the network modules and replaces the global clients.
+// The lint is not an OS sandbox; the permission model is.
+function guardNetwork() {
+  // Only trust the permission model when this runtime actually has the `net`
+  // scope (the --allow-net flag); Node 24 knows the model but not the scope.
+  let deniedByModel = false;
+  try {
+    deniedByModel = process.allowedNodeEnvironmentFlags.has('--allow-net') && process.permission?.has('net') === false;
+  } catch { deniedByModel = false; }
+  if (deniedByModel && !process.argv.includes('--lumen-net-guard')) return 'permission-model';
+  if (typeof registerHooks === 'function') {
+    registerHooks({ resolve(specifier, context, next) {
+      if (NET_MODULES.test(specifier)) throw denied();
+      return next(specifier, context);
+    } });
+  }
+  for (const name of ['fetch', 'WebSocket', 'EventSource']) {
+    if (name in globalThis) Object.defineProperty(globalThis, name, { configurable: true, writable: true, value() { throw denied(); } });
+  }
+  return 'lint';
+}
+guardNetwork();
+
 function reply(message) {
   let bytes;
   try {

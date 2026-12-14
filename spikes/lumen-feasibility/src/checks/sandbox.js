@@ -1,8 +1,10 @@
 // Runs extension code in a separate Node process started with the permission
-// model: no file writes, no child processes, no workers, no addons, and file
-// reads only for this spike's source, its dependencies and the extension file.
-// The parent waits synchronously, so analyze() stays synchronous. A crash, an
-// out-of-memory exit, a timeout or a flood of output becomes a plain error.
+// model: no file writes, no child processes, no workers, no addons, no network
+// (the model denies `net` unless --allow-net is passed, and this file never
+// passes it), and file reads only for this spike's source, its dependencies and
+// the extension file. The parent waits synchronously, so analyze() stays
+// synchronous. A crash, an out-of-memory exit, a timeout or a flood of output
+// becomes a plain error.
 // Imports only Node built-ins so the config loader can use it without a cycle.
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
@@ -14,6 +16,9 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
 export const MAX_RESULT_BYTES = 8 * 1024 * 1024;
 const CHILD = join(SPIKE_ROOT, 'src', 'checks', 'child.js');
 const PERMISSION_FLAG = process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission';
+// A runtime that does not know --allow-net has no `net` permission scope, so the
+// child adds its best-effort network lint. Never add --allow-net to the arguments.
+const NET_GUARD = process.allowedNodeEnvironmentFlags.has('--allow-net') ? [] : ['--lumen-net-guard'];
 
 /** True inside the extension process, where the registry must not spawn further processes. */
 export const insideSandbox = process.argv.includes('--lumen-sandbox');
@@ -30,7 +35,7 @@ export function runIsolated(request, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     const reads = ['src', 'node_modules', 'package.json', 'truth.config.schema.json'].map(p => real(join(SPIKE_ROOT, p)));
     const result = spawnSync(process.execPath, [
       PERMISSION_FLAG, ...[...reads, file].map(p => `--allow-fs-read=${p}`),
-      '--max-old-space-size=128', real(CHILD), '--lumen-sandbox',
+      '--max-old-space-size=128', real(CHILD), '--lumen-sandbox', ...NET_GUARD,
     ], {
       input: JSON.stringify({ ...request, file: pathToFileURL(file).href }),
       stdio: ['pipe', 'ignore', 'ignore', 'pipe'], env: {}, cwd: SPIKE_ROOT,

@@ -9,12 +9,13 @@ import { appendEntries, lastHash, makeEntry, readLog } from './changelog.js';
 import { buildChanges } from './changes.js';
 import { files, readConfig } from './config-io.js';
 import { applyChange, diffPaths } from './paths.js';
+import { snapshotFileName, sortSnapshots } from './snapshots.js';
 
 export const KEEP_SNAPSHOTS = 20;
 
 function latestSnapshot(dir, root) {
   if (!existsSync(dir)) return { previous: null, file: null };
-  const names = readdirSync(dir).filter(n => n.endsWith('.json')).sort();
+  const names = sortSnapshots(readdirSync(dir).filter(n => n.endsWith('.json')));
   for (const name of names.reverse()) {
     try {
       const previous = JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -69,12 +70,12 @@ export function runAnalysis(root, { now = new Date().toISOString() } = {}) {
   report.changes = buildChanges({ previous, previousFile, current: report, log: readLog(f.changelog) });
 
   mkdirSync(f.history, { recursive: true });
-  const snapshot = `out/history/${report.meta.generated_at}.json`;
+  const snapshot = `out/history/${snapshotFileName(report.meta.generated_at, readdirSync(f.history))}`;
   const json = `${JSON.stringify(report, null, 2)}\n`;
   writeFileSync(f.report, json);
   writeFileSync(f.markdown, renderMarkdown(report));
   writeFileSync(join(root, snapshot), json);
-  const names = readdirSync(f.history).filter(n => n.endsWith('.json')).sort();
+  const names = sortSnapshots(readdirSync(f.history).filter(n => n.endsWith('.json')));
   for (const name of names.slice(0, Math.max(0, names.length - KEEP_SNAPSHOTS))) rmSync(join(f.history, name));
   return { ok: true, report, snapshot, directEdits: entries.filter(e => e.source === 'direct-edit').length };
 }

@@ -1362,10 +1362,6 @@
   }
 
   /* Where a claim came from, for the small badge on list rows. */
-  const DISPLAY_TITLES = { "Lower-bound chain": "Earliest-date math" };
-  function displayTitle(title) {
-    return Object.prototype.hasOwnProperty.call(DISPLAY_TITLES, title) ? DISPLAY_TITLES[title] : title;
-  }
 
   function claimSourceLabel(finding) {
     if (!finding) return "";
@@ -1805,7 +1801,6 @@
     shortOptionOutcome: shortOptionOutcome,
     topActionForFinding: topActionForFinding,
     ruleDisplayName: ruleDisplayName,
-    displayTitle: displayTitle,
     claimSourceLabel: claimSourceLabel,
     UI_COPY: UI_COPY,
     computeTimelineScale: computeTimelineScale,

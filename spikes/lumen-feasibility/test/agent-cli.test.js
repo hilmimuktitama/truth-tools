@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { readLog, sha256 } from '../src/agent/changelog.js';
 import { diffPaths, getPath, parsePath } from '../src/agent/paths.js';
 import { KEEP_SNAPSHOTS } from '../src/agent/run.js';
+import { snapshotFileName } from '../src/agent/snapshots.js';
 import { main } from '../src/agent/cli.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -244,7 +245,7 @@ test('history snapshots are pruned to the newest 20', async () => {
   await truth(root, 'run');
   const names = readdirSync(join(root, 'out', 'history')).sort();
   assert.equal(names.length, KEEP_SNAPSHOTS);
-  assert.equal(names.at(-1), `${report(root).meta.generated_at}.json`);
+  assert.equal(names.at(-1), snapshotFileName(report(root).meta.generated_at));
   assert.equal(names.includes('2020-01-01T00:00:00.000Z.json'), false);
 });
 

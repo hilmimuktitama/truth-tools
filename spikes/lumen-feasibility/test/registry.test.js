@@ -71,7 +71,7 @@ test('findings equal the pre-refactor baseline once check_id and trust are ignor
     assert.ok(f.check_id);
     assert.equal(f.trust, f.status === 'unknown' ? 'signal' : 'core_verified');
   }
-  assert.deepEqual(base.signals, []);
+  assert.deepEqual(base.signals.map(s => s.id), ['signal:done_with_open_blocker:LUM-138']);
 });
 
 test('a finder that throws gets a failed node, and the other finders still run', () => {
@@ -87,7 +87,7 @@ test('a finder that throws gets a failed node, and the other finders still run',
 test('a malformed signal fails the node and keeps its other output out of the report', () => {
   const { report } = analyzeWith(fake('bad_signal', () => ({ signals: [{ id: 'x', headline: 'no evidence', severity: 'warn', subject: {} }] })));
   assert.equal(node(report, 'check.bad_signal').status, 'failed');
-  assert.deepEqual(report.signals, []);
+  assert.deepEqual(report.signals.filter(s => s.check_id === 'bad_signal'), []);
 });
 
 test('a finding without a certificate becomes check_failed, never a contradiction', () => {
@@ -167,9 +167,9 @@ test('signals appear in report.signals and never in the contradiction summary', 
     evidence: [{ source: 'data/lumen-export.csv', locator: 'row LUM-130', field: 'status', value: 'x' }] };
   const { report } = analyzeWith(fake('noisy', () => ({ signals: [signal] })));
   assert.deepEqual(report.summary, baseSummary);
-  assert.equal(report.signals.length, 1);
-  assert.equal(report.signals[0].check_id, 'noisy');
-  assert.equal(report.signals[0].trust, 'signal');
+  const noisy = report.signals.filter(s => s.check_id === 'noisy');
+  assert.equal(noisy.length, 1);
+  assert.equal(noisy[0].trust, 'signal');
   assert.equal(node(report, 'check.noisy').stats.signals, 1);
   assert.equal(node(report, 'check.noisy').trust, 'signal');
   assert.match(renderMarkdown(report), /## Signals \(not proofs\)[\s\S]*Noisy/);
@@ -227,6 +227,7 @@ test('the pipeline follows the contract with real stats', () => {
   assert.equal(node(base, 'check.stale_export').config.params.max_age_days, 7);
   assert.equal(node(base, 'check.stale_export').config.params_schema.properties.max_age_days.default, 7);
   assert.equal(node(base, 'cert.lower_bound_chain').lean, 'planned');
+  assert.equal(node(base, 'cert.lower_bound_chain').title, 'Earliest-date math');
   assert.deepEqual(node(base, 'verifier.independent_checker').stats, { accepted: 26, rejected: 0 });
   assert.equal(edges.some(e => e.from === 'source.tracker_csv' && e.to === 'check.tracker_dates'), true);
 });

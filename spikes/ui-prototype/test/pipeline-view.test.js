@@ -222,7 +222,7 @@ test("trustLadder shows Lean as planned, and reflects other Lean states", () => 
   const ladder = vm.trustLadder(sample);
   assert.equal(ladder.lean, "planned");
   assert.equal(ladder.steps[2].statusLabel, "Planned — not yet built");
-  assert.deepEqual(ladder.kinds, [{ id: "cert.lower_bound_chain", title: "Lower-bound chain", lean: "planned", core: true }]);
+  assert.deepEqual(ladder.kinds, [{ id: "cert.lower_bound_chain", title: "Earliest-date math", lean: "planned", core: true }]);
   const inProgress = JSON.parse(JSON.stringify(sample));
   delete inProgress.meta.lean;
   inProgress.pipeline.nodes.find((n) => n.type === "certificate_kind").lean = "in_progress";
