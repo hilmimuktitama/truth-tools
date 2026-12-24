@@ -1,5 +1,8 @@
 # Truth Tools
 
+> **Archived (December 2026).** This project is no longer maintained. The code
+> stays here for reference, and no further releases are planned.
+
 [![CI](https://github.com/hilmimuktitama/truth-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/hilmimuktitama/truth-tools/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 > **Release status:** Truth Tools `0.4.1` is published with npm provenance and
